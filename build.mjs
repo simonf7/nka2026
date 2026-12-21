@@ -271,6 +271,28 @@ function escapeHtml(value) {
     })[character]);
 }
 
+function fixtureAccentClasses(accent) {
+    if (accent === "dark") {
+        return {
+            border: "norfolkBlack-900",
+            button: "bg-norfolkBlack-900 hover:bg-norfolkBlack-800 text-white",
+            icon: "text-norfolkGold-400",
+            headerDesktop: "bg-norfolkBlack-800 hover:bg-zinc-800 border border-norfolkGold-500/60 text-norfolkGold-400",
+            headerMobile: "text-norfolkGold-400 bg-norfolkBlack-800/80 hover:bg-norfolkBlack-800",
+        };
+    }
+    if (accent === "gold") {
+        return {
+            border: "norfolkGold-500",
+            button: "bg-norfolkGold-500 hover:bg-norfolkGold-400 text-norfolkBlack-950",
+            icon: "",
+            headerDesktop: "bg-norfolkGold-500 hover:bg-norfolkGold-400 text-norfolkBlack-950",
+            headerMobile: "text-norfolkBlack-950 bg-norfolkGold-500 hover:bg-norfolkGold-400",
+        };
+    }
+    throw new Error(`Unsupported fixture accent: ${accent}`);
+}
+
 function renderFixtures(fixtures) {
     const output = [
         '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-zinc-100">',
@@ -286,19 +308,14 @@ function renderFixtures(fixtures) {
         '<div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 pt-6">',
     ];
     for (const card of fixtures.cards) {
-        const isDark = card.accent === "dark";
-        const border = isDark ? "norfolkBlack-900" : "norfolkGold-500";
-        const button = isDark
-            ? "bg-norfolkBlack-900 hover:bg-norfolkBlack-800 text-white"
-            : "bg-norfolkGold-500 hover:bg-norfolkGold-400 text-norfolkBlack-950";
-        const iconStyle = isDark ? "text-norfolkGold-400" : "";
+        const styles = fixtureAccentClasses(card.accent);
         output.push(
-            `<div class="rounded-xl bg-surfaceWarm border border-zinc-200 border-l-4 border-l-${border} p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div>`,
+            `<div class="rounded-xl bg-surfaceWarm border border-zinc-200 border-l-4 border-l-${styles.border} p-5 sm:p-6 shadow-sm hover:shadow-md hover:border-zinc-300 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div>`,
             `<span class="inline-block text-[11px] font-display font-extrabold uppercase tracking-wider text-norfolkGold-600 mb-1">${escapeHtml(card.eyebrow)}</span>`,
             `<h3 class="font-display font-black text-lg sm:text-xl uppercase tracking-tight text-norfolkBlack-900">${escapeHtml(card.title)}</h3>`,
             `<p class="text-xs sm:text-sm text-zinc-600 mt-1">${escapeHtml(card.description)}</p></div>`,
-            `<a href="${escapeHtml(card.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 ${button} font-display font-extrabold uppercase tracking-wider text-xs px-5 py-3.5 rounded-lg shadow-sm transition-all shrink-0">`,
-            `<span>${escapeHtml(card.button)}</span><i data-lucide="external-link" class="w-4 h-4${iconStyle ? ` ${iconStyle}` : ""}"></i></a></div>`,
+            `<a href="${escapeHtml(card.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 ${styles.button} font-display font-extrabold uppercase tracking-wider text-xs px-5 py-3.5 rounded-lg shadow-sm transition-all shrink-0">`,
+            `<span>${escapeHtml(card.button)}</span><i data-lucide="external-link" class="w-4 h-4${styles.icon ? ` ${styles.icon}` : ""}"></i></a></div>`,
         );
     }
     output.push("</div>");
@@ -338,10 +355,13 @@ function populateHeaderFixtureLinks(html, fixtures) {
 
     let output = html;
     for (const [index, card] of headerCards.entries()) {
+        const styles = fixtureAccentClasses(card.accent);
         const values = {
             URL: card.url,
             NAV_LABEL: card.navLabel,
             TITLE: `${card.title} Fixtures`,
+            DESKTOP_ACCENT_CLASSES: styles.headerDesktop,
+            MOBILE_ACCENT_CLASSES: styles.headerMobile,
         };
         for (const [field, value] of Object.entries(values)) {
             const token = `{{FIXTURE_${index + 1}_${field}}}`;
@@ -385,7 +405,7 @@ function renderRefereeing(cards, documents) {
             ? "bg-norfolkBlack-900 text-norfolkGold-400"
             : "bg-norfolkGold-500 text-norfolkBlack-950";
         output.push(
-            `<div class="bg-white rounded-xl border border-zinc-200 border-t-4 border-t-${topBorder} p-6 sm:p-7 shadow-sm flex flex-col justify-between"><div>`,
+            `<div class="bg-white rounded-xl border border-zinc-200 border-t-4 border-t-${topBorder} p-6 sm:p-7 shadow-sm hover:shadow-md hover:border-zinc-300 transition-all flex flex-col justify-between"><div>`,
             `<div class="w-11 h-11 rounded-lg ${iconBox} flex items-center justify-center mb-5"><i data-lucide="${escapeHtml(card.icon)}" class="w-5 h-5"></i></div>`,
             `<h3 class="font-display font-extrabold text-lg uppercase tracking-tight text-norfolkBlack-900 mb-2">${escapeHtml(card.title)}</h3>`,
             `<p class="text-zinc-600 text-sm leading-relaxed mb-4">${escapeHtml(card.description)}</p>`,

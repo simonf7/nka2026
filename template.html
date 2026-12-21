@@ -100,12 +100,12 @@
                     <a href="#refereeing" class="text-xs font-display uppercase tracking-wider font-bold text-zinc-300 hover:text-norfolkGold-400 transition-colors">Refereeing</a>
                     <div class="flex items-center gap-2">
                         <a href="{{FIXTURE_1_URL}}" target="_blank" rel="noopener noreferrer" 
-                           class="inline-flex items-center gap-1.5 bg-norfolkGold-500 hover:bg-norfolkGold-400 text-norfolkBlack-950 font-display font-extrabold uppercase tracking-wider text-xs px-3.5 py-2.5 rounded-lg shadow-sm transition-all">
+                           class="inline-flex items-center gap-1.5 {{FIXTURE_1_DESKTOP_ACCENT_CLASSES}} font-display font-extrabold uppercase tracking-wider text-xs px-3.5 py-2.5 rounded-lg shadow-sm transition-all">
                             <span>{{FIXTURE_1_NAV_LABEL}}</span>
                             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                         </a>
                         <a href="{{FIXTURE_2_URL}}" target="_blank" rel="noopener noreferrer" 
-                           class="inline-flex items-center gap-1.5 bg-norfolkBlack-800 hover:bg-zinc-800 border border-norfolkGold-500/60 text-norfolkGold-400 font-display font-extrabold uppercase tracking-wider text-xs px-3.5 py-2.5 rounded-lg shadow-sm transition-all">
+                           class="inline-flex items-center gap-1.5 {{FIXTURE_2_DESKTOP_ACCENT_CLASSES}} font-display font-extrabold uppercase tracking-wider text-xs px-3.5 py-2.5 rounded-lg shadow-sm transition-all">
                             <span>{{FIXTURE_2_NAV_LABEL}}</span>
                             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                         </a>
@@ -128,11 +128,11 @@
 
         <!-- Mobile Dropdown Drawer -->
         <div id="mobile-menu" class="hidden md:hidden bg-norfolkBlack-900 border-t border-zinc-800 px-4 pt-3 pb-5 space-y-2">
-            <a href="{{FIXTURE_1_URL}}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-norfolkGold-400 bg-norfolkBlack-800/80 hover:bg-norfolkBlack-800">
+            <a href="{{FIXTURE_1_URL}}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider {{FIXTURE_1_MOBILE_ACCENT_CLASSES}}">
                 <span>{{FIXTURE_1_TITLE}}</span>
                 <i data-lucide="external-link" class="w-4 h-4"></i>
             </a>
-            <a href="{{FIXTURE_2_URL}}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-norfolkGold-400 bg-norfolkBlack-800/80 hover:bg-norfolkBlack-800">
+            <a href="{{FIXTURE_2_URL}}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider {{FIXTURE_2_MOBILE_ACCENT_CLASSES}}">
                 <span>{{FIXTURE_2_TITLE}}</span>
                 <i data-lucide="external-link" class="w-4 h-4"></i>
             </a>
