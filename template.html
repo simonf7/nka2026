@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Norfolk Korfball Association | Official Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Montserrat (Bold Sporting Headings) & Inter (Clean Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        norfolkBlack: {
+                            800: '#222222',
+                            900: '#111111',
+                            950: '#090909',
+                        },
+                        norfolkGold: {
+                            400: '#FACC15',
+                            500: '#EAB308',
+                            600: '#D97706',
+                        },
+                        surfaceWarm: '#F9F8F6'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Classic Norfolk diagonal heritage stripe accent */
+        .norfolk-stripe {
+            background: repeating-linear-gradient(
+                -45deg,
+                #EAB308,
+                #EAB308 10px,
+                #111111 10px,
+                #111111 20px
+            );
+        }
+        /* Subtle traditional court grid pattern for dark header banner */
+        .court-pattern {
+            background-image: radial-gradient(rgba(234, 179, 8, 0.12) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-surfaceWarm text-zinc-800 font-sans antialiased selection:bg-norfolkGold-500 selection:text-norfolkBlack-900">
+
+    <!-- Classic Norfolk Gold & Black Top Heritage Trim -->
+    <div class="h-1.5 w-full norfolk-stripe"></div>
+
+    <!-- Sticky Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-norfolkBlack-900/95 backdrop-blur-md border-b-2 border-norfolkGold-500 text-white shadow-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Brand / Official Norfolk Korfball Logo -->
+                <div class="flex items-center gap-3.5">
+                    <a href="#top" class="flex items-center gap-3.5 group focus:outline-none">
+                        <!-- Official Logo Slot (loads existing site logo file, falls back cleanly to Norfolk Crest SVG) -->
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white border border-norfolkGold-500/40 p-0.5 flex items-center justify-center shrink-0 overflow-hidden group-hover:scale-105 transition-transform">
+                            <img
+                                id="header-nka-logo"
+                                src="assets/nka-logo.png"
+                                alt="Norfolk Korfball Association logo"
+                                class="w-full h-full object-contain"
+                                onerror="this.style.display='none'; document.getElementById('header-nka-fallback').classList.remove('hidden');"
+                            />
+                            <svg id="header-nka-fallback" class="hidden w-full h-full drop-shadow" viewBox="0 0 44 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M4 4H40V23C40 34.5 22 44 22 44C22 44 4 34.5 4 23V4Z" fill="#111111" stroke="#EAB308" stroke-width="2.5"/>
+                                <path d="M5.5 14L38.5 30V23C38.5 22.3 38.4 21.6 38.4 20.9L5.5 5.2V14Z" fill="#EAB308" fill-opacity="0.22"/>
+                                <ellipse cx="22" cy="14.5" rx="8.5" ry="2.6" stroke="#EAB308" stroke-width="2.2"/>
+                                <path d="M13.5 14.5L15.8 25.5C16.2 27.2 18.8 28.3 22 28.3C25.2 28.3 27.8 27.2 28.2 25.5L30.5 14.5" stroke="#EAB308" stroke-width="2.2" stroke-linecap="round"/>
+                                <path d="M16.2 20.2H27.8" stroke="#EAB308" stroke-width="1.8" stroke-linecap="round"/>
+                                <path d="M22 28.5V36.5" stroke="#EAB308" stroke-width="2.4" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="font-display font-black text-base sm:text-xl uppercase tracking-tight block leading-none text-white">Norfolk Korfball</span>
+                            <span class="text-[11px] uppercase tracking-[0.2em] text-norfolkGold-400 font-bold mt-1 block">Association</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-6 lg:gap-8">
+                    <a href="#fixtures" class="text-xs font-display uppercase tracking-wider font-bold text-zinc-300 hover:text-norfolkGold-400 transition-colors">Fixtures &amp; Results</a>
+                    <a href="#documents" class="text-xs font-display uppercase tracking-wider font-bold text-zinc-300 hover:text-norfolkGold-400 transition-colors">Documents</a>
+                    <a href="#refereeing" class="text-xs font-display uppercase tracking-wider font-bold text-zinc-300 hover:text-norfolkGold-400 transition-colors">Refereeing</a>
+                    <div class="flex items-center gap-2">
+                        <a href="https://englandkorfball.leaguerepublic.com/fg/1_928425512.html" target="_blank" rel="noopener noreferrer" 
+                           class="inline-flex items-center gap-1.5 bg-norfolkGold-500 hover:bg-norfolkGold-400 text-norfolkBlack-950 font-display font-extrabold uppercase tracking-wider text-xs px-3.5 py-2.5 rounded-lg shadow-sm transition-all">
+                            <span>League 1</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <a href="https://englandkorfball.leaguerepublic.com/fg/1_287445385.html" target="_blank" rel="noopener noreferrer" 
+                           class="inline-flex items-center gap-1.5 bg-norfolkBlack-800 hover:bg-zinc-800 border border-norfolkGold-500/60 text-norfolkGold-400 font-display font-extrabold uppercase tracking-wider text-xs px-3.5 py-2.5 rounded-lg shadow-sm transition-all">
+                            <span>League 2</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <div class="flex items-center gap-2 md:hidden">
+                    <a href="#fixtures"
+                       class="inline-flex items-center gap-1.5 bg-norfolkGold-500 text-norfolkBlack-950 font-display font-extrabold uppercase tracking-wider text-[11px] px-3 py-2 rounded-lg">
+                        <span>Fixtures</span>
+                        <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+                    </a>
+                    <button id="mobile-menu-btn" type="button" aria-label="Toggle menu" aria-controls="mobile-menu" aria-expanded="false" class="p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-norfolkBlack-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-norfolkGold-400">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden bg-norfolkBlack-900 border-t border-zinc-800 px-4 pt-3 pb-5 space-y-2">
+            <a href="https://englandkorfball.leaguerepublic.com/fg/1_928425512.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-norfolkGold-400 bg-norfolkBlack-800/80 hover:bg-norfolkBlack-800">
+                <span>Norfolk League 1 Fixtures</span>
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+            </a>
+            <a href="https://englandkorfball.leaguerepublic.com/fg/1_287445385.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-norfolkGold-400 bg-norfolkBlack-800/80 hover:bg-norfolkBlack-800">
+                <span>Norfolk League 2 Fixtures</span>
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+            </a>
+            <a href="#fixtures" class="block px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-zinc-200 hover:bg-norfolkBlack-800 hover:text-norfolkGold-400">Fixtures Overview</a>
+            <a href="#documents" class="block px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-zinc-200 hover:bg-norfolkBlack-800 hover:text-norfolkGold-400">Association Documents</a>
+            <a href="#refereeing" class="block px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-zinc-200 hover:bg-norfolkBlack-800 hover:text-norfolkGold-400">Refereeing Hub</a>
+            <a href="#contact" class="block px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-zinc-200 hover:bg-norfolkBlack-800 hover:text-norfolkGold-400">Connect &amp; Clubs</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="top" class="relative bg-norfolkBlack-900 text-white overflow-hidden court-pattern border-b border-zinc-800">
+        <!-- Decorative Ambient Gold Glow -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-norfolkGold-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10">
+            <div class="max-w-3xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-norfolkGold-500/15 border border-norfolkGold-500/40 text-norfolkGold-400 text-xs font-display font-bold tracking-wider uppercase mb-5">
+                    <span class="w-2 h-2 rounded-full bg-norfolkGold-500"></span>
+                    2026/27 Season Hub &bull; Norwich &amp; Norfolk
+                </div>
+
+                <h1 class="font-display font-black text-3xl sm:text-5xl lg:text-[3.4rem] uppercase tracking-tight text-white leading-[1.08] mb-5">
+                    Norfolk Korfball <span class="text-norfolkGold-400">Association</span>
+                </h1>
+
+                <p class="text-zinc-300 text-base sm:text-lg leading-relaxed mb-8 max-w-2xl">
+                    The purpose of the Association shall be to administer, control and develop the game of Korfball in Norfolk; to organise and control leagues; and to organise such other additional functions that are considered to be for the furtherance and development of Korfball.
+                </p>
+
+                <!-- Quick Access Action Row -->
+                <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                    <a href="https://englandkorfball.leaguerepublic.com/fg/1_928425512.html" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-2 bg-norfolkGold-500 hover:bg-norfolkGold-400 text-norfolkBlack-950 font-display font-extrabold uppercase tracking-wider text-xs sm:text-sm px-6 py-3.5 rounded-lg shadow-md transition-all hover:-translate-y-0.5 w-full sm:w-auto">
+                        <span>Norfolk League 1 Fixtures</span>
+                        <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+                    </a>
+                    <a href="https://englandkorfball.leaguerepublic.com/fg/1_287445385.html" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-2 bg-norfolkGold-500/15 hover:bg-norfolkGold-500/25 border border-norfolkGold-500 text-norfolkGold-400 font-display font-extrabold uppercase tracking-wider text-xs sm:text-sm px-6 py-3.5 rounded-lg shadow-md transition-all hover:-translate-y-0.5 w-full sm:w-auto">
+                        <span>Norfolk League 2 Fixtures</span>
+                        <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+                    </a>
+                    <a href="#documents"
+                       class="inline-flex items-center justify-center gap-2 bg-norfolkBlack-800 hover:bg-zinc-800 border border-zinc-700 text-white font-display font-bold uppercase tracking-wider text-xs sm:text-sm px-5 py-3.5 rounded-lg transition-all w-full sm:w-auto">
+                        <i data-lucide="file-text" class="w-4 h-4 text-norfolkGold-400"></i>
+                        <span>Documents</span>
+                    </a>
+                    <a href="#refereeing"
+                       class="inline-flex items-center justify-center gap-2 bg-norfolkBlack-800 hover:bg-zinc-800 border border-zinc-700 text-white font-display font-bold uppercase tracking-wider text-xs sm:text-sm px-5 py-3.5 rounded-lg transition-all w-full sm:w-auto">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-norfolkGold-400"></i>
+                        <span>Refereeing</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Fixtures Callout Banner -->
+    <section id="fixtures" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-20 scroll-mt-24">
+        <div class="bg-white rounded-xl shadow-lg border border-zinc-200 border-t-4 border-t-norfolkGold-500 p-6 sm:p-8">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-zinc-100">
+                <div class="flex items-start gap-4 sm:gap-5">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-norfolkBlack-900 border border-norfolkGold-500/40 flex items-center justify-center text-norfolkGold-400 shrink-0">
+                        <i data-lucide="calendar-days" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span class="text-[11px] font-display font-extrabold uppercase tracking-wider text-norfolkBlack-900 bg-norfolkGold-400/30 border border-norfolkGold-500/40 px-2.5 py-0.5 rounded">Official Competition Portal</span>
+                            <span class="text-xs text-zinc-500 font-medium">Hosted on England Korfball LeagueRepublic</span>
+                        </div>
+                        <h2 class="font-display font-extrabold text-xl sm:text-2xl uppercase tracking-tight text-norfolkBlack-900">
+                            Norfolk League Fixtures, Results &amp; Standings
+                        </h2>
+                        <p class="text-zinc-600 text-sm sm:text-base mt-1.5 max-w-3xl leading-relaxed">
+                            Select your division below to open the official England Korfball LeagueRepublic portal for live fixtures, venue court times (including UEA Sportspark &amp; local school venues), match results, and league tables.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dedicated League 1 & League 2 Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 pt-6">
+                <!-- Norfolk League 1 -->
+                <div class="rounded-xl bg-surfaceWarm border border-zinc-200 border-l-4 border-l-norfolkBlack-900 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-block text-[11px] font-display font-extrabold uppercase tracking-wider text-norfolkGold-600 mb-1">Top Flight Division</span>
+                        <h3 class="font-display font-black text-lg sm:text-xl uppercase tracking-tight text-norfolkBlack-900">Norfolk League 1</h3>
+                        <p class="text-xs sm:text-sm text-zinc-600 mt-1">Fixtures, results, shot-clock schedule &amp; Division 1 table.</p>
+                    </div>
+                    <a href="https://englandkorfball.leaguerepublic.com/fg/1_928425512.html" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-2 bg-norfolkBlack-900 hover:bg-norfolkBlack-800 text-white font-display font-extrabold uppercase tracking-wider text-xs px-5 py-3.5 rounded-lg shadow-sm transition-all shrink-0">
+                        <span>League 1 Portal</span>
+                        <i data-lucide="external-link" class="w-4 h-4 text-norfolkGold-400"></i>
+                    </a>
+                </div>
+
+                <!-- Norfolk League 2 -->
+                <div class="rounded-xl bg-surfaceWarm border border-zinc-200 border-l-4 border-l-norfolkGold-500 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-block text-[11px] font-display font-extrabold uppercase tracking-wider text-norfolkGold-600 mb-1">Regional Division</span>
+                        <h3 class="font-display font-black text-lg sm:text-xl uppercase tracking-tight text-norfolkBlack-900">Norfolk League 2</h3>
+                        <p class="text-xs sm:text-sm text-zinc-600 mt-1">Fixtures, venue times, match results &amp; Division 2 table.</p>
+                    </div>
+                    <a href="https://englandkorfball.leaguerepublic.com/fg/1_287445385.html" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-2 bg-norfolkGold-500 hover:bg-norfolkGold-400 text-norfolkBlack-950 font-display font-extrabold uppercase tracking-wider text-xs px-5 py-3.5 rounded-lg shadow-sm transition-all shrink-0">
+                        <span>League 2 Portal</span>
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-20">
+
+        <!-- DOCUMENTS SECTION -->
+        <section id="documents" class="scroll-mt-24">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 mb-8 border-b-2 border-zinc-200">
+                <div>
+                    <span class="text-xs font-display font-extrabold uppercase tracking-widest text-norfolkGold-600">Governance &amp; Administration</span>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-norfolkBlack-900 mt-1">Association Documents</h2>
+                    <p class="text-zinc-600 text-sm sm:text-base mt-1.5 max-w-2xl">
+                        Download official Norfolk Korfball Association policies, league competition rules, registration forms, and AGM records.
+                    </p>
+                </div>
+
+                <!-- Category Filter Pills -->
+                <div class="flex flex-wrap gap-2" id="doc-filters">
+                    <button data-filter="all" class="filter-btn active px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-wider bg-norfolkBlack-900 text-norfolkGold-400 transition-colors">
+                        All Files
+                    </button>
+                    <button data-filter="rules" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-wider bg-white border border-zinc-300 text-zinc-700 hover:bg-zinc-100 transition-colors">
+                        League Rules
+                    </button>
+                    <button data-filter="governance" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-wider bg-white border border-zinc-300 text-zinc-700 hover:bg-zinc-100 transition-colors">
+                        Governance &amp; Welfare
+                    </button>
+                    <button data-filter="forms" class="filter-btn px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-wider bg-white border border-zinc-300 text-zinc-700 hover:bg-zinc-100 transition-colors">
+                        Forms &amp; Minutes
+                    </button>
+                </div>
+            </div>
+
+            <!-- Documents Grid -->
+            <div id="documents-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Cards populated cleanly via JavaScript for easy filtering & interactive previews -->
+            </div>
+        </section>
+
+        <!-- REFEREEING SECTION -->
+        <section id="refereeing" class="scroll-mt-24">
+            <div class="pb-5 mb-8 border-b-2 border-zinc-200">
+                <span class="text-xs font-display font-extrabold uppercase tracking-widest text-norfolkGold-600">Match Officials &amp; Rules</span>
+                <h2 class="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-norfolkBlack-900 mt-1">Norfolk Korfball Refereeing Hub</h2>
+                <p class="text-zinc-600 text-sm sm:text-base mt-1.5 max-w-2xl">
+                    Supporting qualified referees, shot-clock operators, and club representatives across all Norfolk fixtures.
+                </p>
+            </div>
+
+            <!-- Top 3 Pillars of Refereeing -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Card 1: Appointments & Match-Day Expectations -->
+                <div class="bg-white rounded-xl border border-zinc-200 border-t-4 border-t-norfolkBlack-900 p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-lg bg-norfolkBlack-900 text-norfolkGold-400 flex items-center justify-center mb-5">
+                            <i data-lucide="whistle" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-display font-extrabold text-lg uppercase tracking-tight text-norfolkBlack-900 mb-2">Appointments &amp; Match-Day Duties</h3>
+                        <p class="text-zinc-600 text-sm leading-relaxed mb-4">
+                            Referee appointments for Norfolk Division 1 and 2 matches are published fortnightly ahead of fixtures. Home clubs must ensure court markings, posts (3.5m), and functioning shot clocks are ready 15 minutes prior to throw-off.
+                        </p>
+                        <ul class="space-y-2 text-xs text-zinc-700 border-t border-zinc-100 pt-4">
+                            <li class="flex items-center gap-2">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-norfolkGold-600 shrink-0"></i>
+                                <span>Arrive at least 20 minutes before scheduled start</span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-norfolkGold-600 shrink-0"></i>
+                                <span>Verify digital team sheets &amp; England Korfball licences</span>
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-norfolkGold-600 shrink-0"></i>
+                                <span>Submit match report within 48 hours of final whistle</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Card 2: Become a Qualified Referee -->
+                <div class="bg-white rounded-xl border border-zinc-200 border-t-4 border-t-norfolkGold-500 p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-lg bg-norfolkGold-500 text-norfolkBlack-950 flex items-center justify-center mb-5">
+                            <i data-lucide="award" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-display font-extrabold text-lg uppercase tracking-tight text-norfolkBlack-900 mb-2">Become a Qualified Referee</h3>
+                        <p class="text-zinc-600 text-sm leading-relaxed mb-4">
+                            Whether you are a player looking to deepen your understanding of the rules or aiming for your England Korfball Level 1 &amp; Level 2 refereeing qualifications, Norfolk Korfball supports local training courses each season.
+                        </p>
+                        <div class="bg-surfaceWarm rounded-lg p-3.5 border border-zinc-200 text-xs text-zinc-700 space-y-1.5">
+                            <p class="font-display font-bold uppercase tracking-wider text-norfolkBlack-900">Pathway Overview:</p>
+                            <p>1. Complete the England Korfball Online Rules Test</p>
+                            <p>2. Attend a practical Theory &amp; Court Positioning Workshop</p>
+                            <p>3. Complete mentored assessments in Norfolk League games</p>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-zinc-100">
+                        <a href="https://englandkorfball.co.uk/refereeing/" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 text-xs font-display font-extrabold uppercase tracking-wider text-norfolkBlack-900 hover:text-norfolkGold-600 transition-colors">
+                            <span>England Korfball Refereeing Courses</span>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Card 3: Quick Reference Resources -->
+                <div class="bg-white rounded-xl border border-zinc-200 border-t-4 border-t-norfolkBlack-900 p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="w-11 h-11 rounded-lg bg-norfolkBlack-900 text-norfolkGold-400 flex items-center justify-center mb-5">
+                            <i data-lucide="book-open" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-display font-extrabold text-lg uppercase tracking-tight text-norfolkBlack-900 mb-2">Quick Reference Resources</h3>
+                        <p class="text-zinc-600 text-sm leading-relaxed mb-4">
+                            Essential match-day rulebooks, 25-second shot clock guidance, and expense claim forms for appointed officials.
+                        </p>
+                        <div class="space-y-2.5">
+                            <button onclick="previewDoc('ikf-rules')" class="w-full flex items-center justify-between p-3 rounded-lg bg-surfaceWarm hover:bg-amber-50/70 border border-zinc-200 text-left transition-colors group">
+                                <div class="flex items-center gap-2.5">
+                                    <i data-lucide="file-text" class="w-4 h-4 text-norfolkBlack-900"></i>
+                                    <span class="text-xs font-semibold text-norfolkBlack-900">IKF Rules of Korfball (2026 Ed.)</span>
+                                </div>
+                                <span class="text-[11px] font-display font-bold text-zinc-500 group-hover:text-norfolkBlack-900">PDF &rarr;</span>
+                            </button>
+
+                            <button onclick="previewDoc('shot-clock')" class="w-full flex items-center justify-between p-3 rounded-lg bg-surfaceWarm hover:bg-amber-50/70 border border-zinc-200 text-left transition-colors group">
+                                <div class="flex items-center gap-2.5">
+                                    <i data-lucide="timer" class="w-4 h-4 text-norfolkBlack-900"></i>
+                                    <span class="text-xs font-semibold text-norfolkBlack-900">25s Shot Clock Operator Guide</span>
+                                </div>
+                                <span class="text-[11px] font-display font-bold text-zinc-500 group-hover:text-norfolkBlack-900">PDF &rarr;</span>
+                            </button>
+
+                            <button onclick="previewDoc('ref-expenses')" class="w-full flex items-center justify-between p-3 rounded-lg bg-surfaceWarm hover:bg-amber-50/70 border border-zinc-200 text-left transition-colors group">
+                                <div class="flex items-center gap-2.5">
+                                    <i data-lucide="receipt" class="w-4 h-4 text-norfolkBlack-900"></i>
+                                    <span class="text-xs font-semibold text-norfolkBlack-900">Norfolk Referee Expense Claim Form</span>
+                                </div>
+                                <span class="text-[11px] font-display font-bold text-zinc-500 group-hover:text-norfolkBlack-900">PDF &rarr;</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Refereeing Officer Contact Banner (Zero Email Addresses) -->
+            <div class="bg-norfolkBlack-900 text-white rounded-xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-2 border-norfolkGold-500/60 shadow-md">
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="w-12 h-12 rounded-lg bg-norfolkGold-500/15 border border-norfolkGold-500/50 flex items-center justify-center text-norfolkGold-400 shrink-0">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs uppercase tracking-wider font-display font-extrabold text-norfolkGold-400">County Refereeing &amp; Appointments</span>
+                        <h4 class="font-display font-extrabold text-lg sm:text-xl uppercase tracking-tight text-white mt-0.5">Questions about Appointments, Rules or Assessments?</h4>
+                        <p class="text-zinc-300 text-sm mt-1">
+                            Please speak with your club's committee representative or message the Norfolk Korfball Association via our official social channels for fixture swaps, mentorship requests, or rule clarifications.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 shrink-0 w-full md:w-auto">
+                    <a href="https://englandkorfball.co.uk/play/find-a-club/" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-2 bg-norfolkGold-500 hover:bg-norfolkGold-400 text-norfolkBlack-950 font-display font-extrabold uppercase tracking-wider text-xs px-5 py-3.5 rounded-lg transition-colors w-full sm:w-auto">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Contact a Club</span>
+                    </a>
+                    <a href="https://englandkorfball.co.uk/play/find-a-club/" target="_blank" rel="noopener noreferrer"
+                       class="inline-flex items-center justify-center gap-2 bg-norfolkBlack-800 hover:bg-zinc-800 text-white text-xs font-display font-bold uppercase tracking-wider px-4 py-3.5 rounded-lg border border-zinc-700 transition-colors w-full sm:w-auto">
+                        <span>Find a Local Club</span>
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-norfolkBlack-950 text-zinc-400 border-t-2 border-norfolkGold-500">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-zinc-800">
+                <!-- Col 1: About with Official Norfolk Korfball Logo -->
+                <div>
+                    <div class="flex items-center gap-3.5 text-white mb-4">
+                        <div class="w-11 h-11 rounded-lg bg-white border border-norfolkGold-500/40 p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
+                            <img
+                                id="footer-nka-logo"
+                                src="assets/nka-logo.png"
+                                alt="Norfolk Korfball Association logo"
+                                class="w-full h-full object-contain"
+                                onerror="this.style.display='none'; document.getElementById('footer-nka-fallback').classList.remove('hidden');"
+                            />
+                            <svg id="footer-nka-fallback" class="hidden w-full h-full" viewBox="0 0 44 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M4 4H40V23C40 34.5 22 44 22 44C22 44 4 34.5 4 23V4Z" fill="#111111" stroke="#EAB308" stroke-width="2.5"/>
+                                <ellipse cx="22" cy="14.5" rx="8.5" ry="2.6" stroke="#EAB308" stroke-width="2.2"/>
+                                <path d="M13.5 14.5L15.8 25.5C16.2 27.2 18.8 28.3 22 28.3C25.2 28.3 27.8 27.2 28.2 25.5L30.5 14.5" stroke="#EAB308" stroke-width="2.2" stroke-linecap="round"/>
+                                <path d="M22 28.5V36.5" stroke="#EAB308" stroke-width="2.4" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <span class="font-display font-black uppercase tracking-tight text-base">Norfolk Korfball Association</span>
+                    </div>
+                    <p class="text-sm leading-relaxed text-zinc-400 mb-4">
+                        Governing and developing korfball across Norwich and Norfolk. Affiliated with England Korfball.
+                    </p>
+                    <!-- Optional local preview helper to test your existing logo file -->
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-500">
+                        <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+                        <span>Affiliated county association</span>
+                    </span>
+                </div>
+
+                <!-- Col 2: Quick Navigation -->
+                <div>
+                    <h4 class="font-display font-extrabold text-white text-xs uppercase tracking-widest mb-4">Quick Links</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="https://englandkorfball.leaguerepublic.com/fg/1_928425512.html" target="_blank" rel="noopener noreferrer" class="hover:text-norfolkGold-400 transition-colors">Norfolk League 1 Fixtures &amp; Table</a></li>
+                        <li><a href="https://englandkorfball.leaguerepublic.com/fg/1_287445385.html" target="_blank" rel="noopener noreferrer" class="hover:text-norfolkGold-400 transition-colors">Norfolk League 2 Fixtures &amp; Table</a></li>
+                        <li><a href="#documents" class="hover:text-norfolkGold-400 transition-colors">Association Documents</a></li>
+                        <li><a href="#refereeing" class="hover:text-norfolkGold-400 transition-colors">Refereeing Hub</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Connect & Clubs (Zero Email Addresses) -->
+                <div>
+                    <h4 class="font-display font-extrabold text-white text-xs uppercase tracking-widest mb-4">Connect &amp; Clubs</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li class="flex items-center gap-2">
+                            <i data-lucide="external-link" class="w-4 h-4 text-norfolkGold-400 shrink-0"></i>
+                            <a href="https://englandkorfball.co.uk/play/find-a-club/" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Find a Norfolk Korfball Club</a>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i data-lucide="users" class="w-4 h-4 text-zinc-400 shrink-0"></i>
+                            <span>Committee enquiries via your club representative</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-zinc-400 shrink-0"></i>
+                            <span>Norwich &amp; Countywide Venues, Norfolk, UK</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+                <p>&copy; 2026 Norfolk Korfball Association (www.norfolkkorfball.co.uk). All rights reserved.</p>
+                <p>United Kingdom &bull; Affiliated to England Korfball</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Document Preview / Fixtures Info Modal -->
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-norfolkBlack-950/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="bg-white rounded-xl max-w-lg w-full shadow-2xl border border-zinc-200 border-t-4 border-t-norfolkGold-500 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div class="flex items-center justify-between px-6 py-4 bg-surfaceWarm border-b border-zinc-200">
+                <div class="flex items-center gap-2.5">
+                    <span id="modal-badge" class="px-2.5 py-0.5 rounded text-xs font-display font-extrabold bg-norfolkBlack-900 text-norfolkGold-400">PDF</span>
+                    <h3 id="modal-title" class="font-display font-extrabold uppercase tracking-tight text-norfolkBlack-900 text-sm sm:text-base">Document Preview</h3>
+                </div>
+                <button onclick="closeModal()" type="button" aria-label="Close document preview" class="p-1.5 rounded-lg text-zinc-400 hover:text-norfolkBlack-900 hover:bg-zinc-200/60 transition-colors focus-visible:ring-2 focus-visible:ring-norfolkGold-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p id="modal-meta" class="text-xs text-zinc-500 font-medium"></p>
+                <div id="modal-body" class="text-sm text-zinc-700 leading-relaxed bg-surfaceWarm p-4 rounded-lg border border-zinc-200 space-y-2.5">
+                    <!-- Dynamic summary content -->
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-surfaceWarm border-t border-zinc-200 flex items-center justify-end gap-3">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-wider text-zinc-600 hover:bg-zinc-200/70 transition-colors">
+                    Close
+                </button>
+                <button id="modal-download-btn" class="inline-flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-display font-extrabold uppercase tracking-wider bg-norfolkBlack-900 hover:bg-norfolkBlack-800 text-white transition-colors">
+                    <i data-lucide="download" class="w-4 h-4 text-norfolkGold-400"></i>
+                    <span>${doc.type === 'PDF' ? 'Open PDF' : 'Open File'}</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-norfolkBlack-900 text-white px-4 py-3 rounded-lg shadow-xl border border-norfolkGold-500/60 flex items-center gap-3 text-sm font-medium">
+            <i data-lucide="check-circle" class="w-4 h-4 text-norfolkGold-400 shrink-0"></i>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Mobile navigation toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', String(!mobileMenu.classList.contains('hidden')));
+        });
+
+        // Close mobile menu when clicking a link
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                mobileMenuBtn.setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        // Document Repository Data (UK British English throughout)
+        const documentsData = [
+            {
+                id: 'league-rules',
+                title: 'Norfolk League Rules & Regulations',
+                category: 'rules',
+                type: 'PDF',
+                size: '420 KB',
+                updated: 'September 2026',
+                fileUrl: 'assets/documents/norfolk-league-rules.pdf',
+                description: 'Official competition regulations covering player eligibility, match timings, postponements, and promotion/relegation across Norfolk divisions.',
+                previewSummary: [
+                    'Covers Norfolk Division 1, Division 2, and County Cup structures for the 2026/27 season.',
+                    'Details player registration deadlines (minimum 48 hours prior to fixture throw-off) and starred-player restrictions.',
+                    'Sets out procedures for match rearrangements, court fee sharing, and late-result penalties.'
+                ]
+            },
+            {
+                id: 'constitution',
+                title: 'NKA Constitution & Governance',
+                category: 'governance',
+                type: 'PDF',
+                size: '315 KB',
+                updated: 'July 2026',
+                fileUrl: 'assets/documents/nka-constitution-governance.pdf',
+                description: 'The governing constitution of the Norfolk Korfball Association, outlining committee roles, voting rights, and financial accountability.',
+                previewSummary: [
+                    'Defines the objectives of the Norfolk Korfball Association in promoting mixed-gender korfball across the county.',
+                    'Outlines the elected Executive Committee roles: Chair, Secretary, Treasurer, Fixtures Secretary, Refereeing Officer, and Welfare Officer.',
+                    'Establishes quorum requirements for Annual General Meetings (AGMs) and Extraordinary General Meetings (EGMs).'
+                ]
+            },
+            {
+                id: 'safeguarding',
+                title: 'Safeguarding & Welfare Policy',
+                category: 'governance',
+                type: 'PDF',
+                size: '540 KB',
+                updated: 'August 2026',
+                fileUrl: 'assets/documents/safeguarding-welfare-policy.pdf',
+                description: 'County safeguarding framework adopting England Korfball policies to protect junior and vulnerable adult participants.',
+                previewSummary: [
+                    'Mandatory DBS check requirements for club coaches, junior supervisors, and appointed match officials.',
+                    'Clear reporting pathway to the Norfolk Korfball Welfare Officer and England Korfball Lead Safeguarding Officer.',
+                    'Includes match-day photography and junior transport consent guidelines.'
+                ]
+            },
+            {
+                id: 'team-entry',
+                title: 'League Entry & Club Registration Form',
+                category: 'forms',
+                type: 'PDF',
+                size: '185 KB',
+                updated: 'August 2026',
+                fileUrl: 'assets/documents/league-entry-club-registration.pdf',
+                description: 'Annual entry form for Norfolk clubs submitting teams into county leagues, including home venue court slots.',
+                previewSummary: [
+                    'Collects club primary contact details, kit colours (home and away clash strips), and home venue booking times.',
+                    'Requires confirmation of qualified referee quotas per entered team.',
+                    'Must be submitted to the Fixtures Secretary prior to the pre-season deadline.'
+                ]
+            },
+            {
+                id: 'match-form-2016',
+                title: 'Norfolk League Match Form',
+                category: 'forms',
+                type: 'PDF',
+                size: '131 KB',
+                updated: '',
+                fileUrl: 'assets/documents/match-form-2016.pdf',
+                description: 'Norfolk league match form, including a field for the shot clock operator.',
+                previewSummary: [
+                    'Norfolk league match form.',
+                    'Includes a field to record the shot clock operator.'
+                ]
+            },
+            {
+                id: 'code-of-conduct',
+                title: 'Players, Coaches & Spectators Code of Conduct',
+                category: 'governance',
+                type: 'PDF',
+                size: '210 KB',
+                updated: 'September 2026',
+                fileUrl: 'assets/documents/code-of-conduct.pdf',
+                description: 'Expected standards of sportsmanship, fair play, and respect towards match officials and venue staff.',
+                previewSummary: [
+                    'Upholds the cooperative, non-contact spirit of korfball across all senior and junior fixtures.',
+                    'Zero-tolerance approach to referee abuse, dissent, or discriminatory behaviour.',
+                    'Outlines disciplinary referral procedures handled by the NKA Disciplinary Panel.'
+                ]
+            },
+            {
+                id: 'agm-minutes',
+                title: '2026 AGM Minutes & Financial Summary',
+                category: 'forms',
+                type: 'PDF',
+                size: '290 KB',
+                updated: 'July 2026',
+                fileUrl: 'assets/documents/2026-agm-minutes-financial-summary.pdf',
+                description: 'Approved minutes, annual accounts, and elected committee roster from the Norfolk Korfball Annual General Meeting.',
+                previewSummary: [
+                    'Includes attendance register from all affiliated Norfolk clubs.',
+                    'Summarises the Treasurer’s audited balance sheet, referee development grants, and league entry fee proposals.',
+                    'Records approved rule amendments ratified for the 2026/27 playing season.'
+                ]
+            },
+            // Extra reference docs linked from Refereeing hub
+            {
+                id: 'ikf-rules',
+                title: 'IKF Rules of Korfball (2026 Edition)',
+                category: 'rules',
+                type: 'PDF',
+                size: '1.4 MB',
+                updated: 'January 2026',
+                fileUrl: 'assets/documents/ikf-rules-2026.pdf',
+                description: 'Complete International Korfball Federation playing rules and official referee signals.',
+                previewSummary: [
+                    'Full text of the IKF Playing Rules including defended shooting, running-in, and penalty awards.',
+                    'Includes the official appendix on referee hand signals and misconduct cards (yellow/red).'
+                ],
+                hiddenFromMainGrid: true
+            },
+            {
+                id: 'shot-clock',
+                title: '25-Second Shot Clock Operator Guide',
+                category: 'rules',
+                type: 'PDF',
+                size: '260 KB',
+                updated: 'September 2026',
+                fileUrl: 'assets/documents/shot-clock-operator-guide.pdf',
+                description: 'Concise court-side guide for operating the 25-second shot clock during Division 1 matches.',
+                previewSummary: [
+                    'Clarifies when to reset to 25 seconds (change of possession, ball hits the korf, or defensive foul).',
+                    'Explains when to hold/pause the clock without resetting during referee stoppages.'
+                ],
+                hiddenFromMainGrid: true
+            },
+            {
+                id: 'ref-expenses',
+                title: 'Norfolk Referee Expense Claim Form',
+                category: 'forms',
+                type: 'PDF',
+                size: '140 KB',
+                updated: 'September 2026',
+                fileUrl: 'assets/documents/norfolk-referee-expense-claim.pdf',
+                description: 'Standard mileage and match fee claim form for neutral appointed referees.',
+                previewSummary: [
+                    'Applicable for neutral referees appointed by the Norfolk Refereeing Officer.',
+                    'Covers standard mileage allowance (45p/mile) and match officiating fee.'
+                ],
+                hiddenFromMainGrid: true
+            }
+        ];
+
+        const gridEl = document.getElementById('documents-grid');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        function renderDocuments(filter = 'all') {
+            gridEl.innerHTML = '';
+            const visibleDocs = documentsData.filter(doc => {
+                if (doc.hiddenFromMainGrid) return false;
+                if (filter === 'all') return true;
+                return doc.category === filter;
+            });
+
+            visibleDocs.forEach(doc => {
+                const badgeStyle = doc.type === 'PDF'
+                    ? 'bg-norfolkBlack-900 text-norfolkGold-400 border-norfolkBlack-900'
+                    : 'bg-amber-50 text-norfolkBlack-900 border-norfolkGold-500/60';
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-xl border border-zinc-200 border-l-4 border-l-norfolkGold-500 p-6 shadow-sm hover:shadow-md hover:border-zinc-300 transition-all flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="px-2.5 py-0.5 rounded text-[11px] font-display font-extrabold tracking-wider border ${badgeStyle}">${doc.type}</span>
+                            ${doc.updated ? `<span class="text-xs text-zinc-400 font-medium">Updated ${doc.updated}</span>` : ''}
+                        </div>
+                        <h3 class="font-display font-extrabold text-base sm:text-lg text-norfolkBlack-900 leading-snug mb-2">${doc.title}</h3>
+                        <p class="text-zinc-600 text-sm leading-relaxed mb-5">${doc.description}</p>
+                    </div>
+                    <div class="pt-4 border-t border-zinc-100 flex items-center justify-between gap-3">
+                        <span class="text-xs font-medium text-zinc-400">${doc.size}</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="previewDoc('${doc.id}')"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-display font-bold uppercase tracking-wider text-zinc-700 bg-zinc-100 hover:bg-zinc-200 transition-colors">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                <span>Summary</span>
+                            </button>
+                            <button onclick="openDocument('${doc.id}')"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-display font-extrabold uppercase tracking-wider text-white bg-norfolkBlack-900 hover:bg-norfolkBlack-800 transition-colors">
+                                <i data-lucide="download" class="w-3.5 h-3.5 text-norfolkGold-400"></i>
+                                <span>Open PDF</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                gridEl.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        // Filter button click handling
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-norfolkBlack-900', 'text-norfolkGold-400');
+                    b.classList.add('bg-white', 'border', 'border-zinc-300', 'text-zinc-700');
+                });
+                btn.classList.remove('bg-white', 'border', 'border-zinc-300', 'text-zinc-700');
+                btn.classList.add('bg-norfolkBlack-900', 'text-norfolkGold-400');
+                renderDocuments(btn.dataset.filter);
+            });
+        });
+
+        // Modal Logic
+        const modal = document.getElementById('preview-modal');
+        const modalBadge = document.getElementById('modal-badge');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMeta = document.getElementById('modal-meta');
+        const modalBody = document.getElementById('modal-body');
+        const modalDownloadBtn = document.getElementById('modal-download-btn');
+        let modalPreviousFocus = null;
+
+        function previewDoc(docId) {
+            const doc = documentsData.find(d => d.id === docId);
+            if (!doc) return;
+
+            modalPreviousFocus = document.activeElement;
+            modalBadge.textContent = doc.type;
+            modalTitle.textContent = doc.title;
+            modalMeta.textContent = `Format: ${doc.type} • Size: ${doc.size}${doc.updated ? ` • Last Updated: ${doc.updated}` : ''}`;
+            modalDownloadBtn.querySelector('span').textContent = doc.type === 'PDF' ? 'Open PDF' : 'Open File';
+            modalBody.innerHTML = doc.previewSummary.map(item => `
+                <div class="flex items-start gap-2.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-norfolkGold-600 mt-2 shrink-0"></span>
+                    <p>${item}</p>
+                </div>
+            `).join('');
+
+            modalDownloadBtn.classList.remove('hidden');
+            modalDownloadBtn.onclick = () => {
+                openDocument(doc.id);
+                closeModal();
+            };
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modalDownloadBtn.focus();
+        }
+
+        function openFixturesInfoModal() {
+            modalPreviousFocus = document.activeElement;
+            modalBadge.textContent = 'GUIDE';
+            modalTitle.textContent = 'Viewing Norfolk Fixtures & League Tables';
+            modalMeta.textContent = 'Platforms: PlayWaze & England Korfball Sport80';
+            modalBody.innerHTML = `
+                <p><strong>1. Open PlayWaze:</strong> Click any "Live Fixtures" or "Open PlayWaze Fixtures" button on this page to view Norfolk Korfball League schedules, results, and standings.</p>
+                <p><strong>2. Search Norfolk Korfball:</strong> Search for <em>Norfolk Korfball Association</em> inside PlayWaze (or England Korfball Sport80) to filter Division 1, Division 2, and County Cup competitions.</p>
+                <p><strong>3. Check Venue &amp; Throw-Off Times:</strong> Select any fixture to confirm court venues (such as UEA Sportspark, Norwich) and appointed officials.</p>
+            `;
+            modalDownloadBtn.classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (modalPreviousFocus && typeof modalPreviousFocus.focus === 'function') {
+                modalPreviousFocus.focus();
+            }
+        }
+
+        // Close modal on backdrop click or Escape key
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+            if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.add('hidden');
+                mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                mobileMenuBtn.focus();
+            }
+        });
+
+        // Document navigation
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        function openDocument(docId) {
+            const doc = documentsData.find(d => d.id === docId);
+            if (!doc || !doc.fileUrl) {
+                showToast('This document is not available yet');
+                return;
+            }
+
+            window.open(doc.fileUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        // Initial render
+        renderDocuments('all');
+    </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+---
+eyebrow: Division 2
+url: https://englandkorfball.leaguerepublic.com/fg/1_287445385.html
+button: League 2 Portal
+accent: gold
+---
+
+# Norfolk League 2
+
+Fixtures, venue times, match results & Division 2 table.

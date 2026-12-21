@@ -1,0 +1,443 @@
+#!/usr/bin/env node
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const template = path.join(root, "template.html");
+const content = path.join(root, "content");
+const assets = path.join(root, "assets");
+const dist = path.join(root, "dist");
+const linkPattern = /^- \[([^\]]+)\]\(([^)]+)\)(?:\s+\|\s+icon=([a-z0-9-]+))?$/;
+const divPattern = /<div\b[^>]*>|<\/div>/gi;
+
+function fail(file, message) {
+    return new Error(`${path.relative(root, file)}: ${message}`);
+}
+
+function parseMarkdown(file) {
+    const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+    if (lines[0]?.trim() !== "---") {
+        throw fail(file, "expected YAML-style metadata between --- lines");
+    }
+    const end = lines.findIndex((line, index) => index > 0 && line.trim() === "---");
+    if (end < 0) {
+        throw fail(file, "metadata block is not closed");
+    }
+
+    const metadata = {};
+    for (const line of lines.slice(1, end)) {
+        if (!line.trim()) continue;
+        const separator = line.indexOf(":");
+        const key = separator < 0 ? "" : line.slice(0, separator).trim();
+        if (!/^[a-z][a-z0-9_]*$/.test(key)) {
+            throw fail(file, `invalid metadata line: ${line}`);
+        }
+        if (Object.hasOwn(metadata, key)) {
+            throw fail(file, `duplicate metadata key: ${key}`);
+        }
+        metadata[key] = line.slice(separator + 1).trim();
+    }
+
+    let title = "";
+    let activeSection = null;
+    const description = [];
+    const sections = {};
+    for (const line of lines.slice(end + 1)) {
+        if (line.startsWith("# ")) {
+            if (title) throw fail(file, "only one level-one heading is allowed");
+            title = line.slice(2).trim();
+        } else if (line.startsWith("## ")) {
+            activeSection = line.slice(3).trim().toLowerCase();
+            if (Object.hasOwn(sections, activeSection)) {
+                throw fail(file, `duplicate section: ${activeSection}`);
+            }
+            sections[activeSection] = [];
+        } else if (activeSection) {
+            if (line.trim()) sections[activeSection].push(line.trim());
+        } else if (line.trim()) {
+            description.push(line.trim());
+        }
+    }
+    if (!title) throw fail(file, "missing level-one heading");
+    if (!description.length) throw fail(file, "missing description paragraph");
+    return {
+        metadata,
+        title,
+        sections: { description: [description.join(" ")], ...sections },
+    };
+}
+
+function required(metadata, key, file) {
+    const value = metadata[key]?.trim();
+    if (!value) throw fail(file, `missing required metadata: ${key}`);
+    return value;
+}
+
+function parseBullets(lines = [], file, section) {
+    return lines.map((line) => {
+        if (!line.startsWith("- ") || !line.slice(2).trim()) {
+            throw fail(file, `expected '- item' in ${section} section`);
+        }
+        return line.slice(2).trim();
+    });
+}
+
+function parseLinks(lines = [], file, section) {
+    return lines.map((line) => {
+        const match = line.match(linkPattern);
+        if (!match) {
+            throw fail(file, `expected '- [label](url) | icon=name' in ${section} section`);
+        }
+        return { label: match[1], url: match[2], icon: match[3] ?? "arrow-up-right" };
+    });
+}
+
+function markdownFiles(directory) {
+    return fs.readdirSync(directory)
+        .filter((name) => name.endsWith(".md"))
+        .sort()
+        .map((name) => path.join(directory, name));
+}
+
+function loadDocuments() {
+    const directory = path.join(content, "documents");
+    const seen = new Set();
+    const documents = markdownFiles(directory).map((file) => {
+        const { metadata, title, sections } = parseMarkdown(file);
+        const id = required(metadata, "id", file);
+        if (!/^[a-z0-9-]+$/.test(id)) {
+            throw fail(file, "id must contain lowercase letters, digits, or hyphens");
+        }
+        if (seen.has(id)) throw fail(file, `duplicate document id: ${id}`);
+        seen.add(id);
+
+        const category = required(metadata, "category", file);
+        if (!["rules", "governance", "forms"].includes(category)) {
+            throw fail(file, `unsupported category: ${category}`);
+        }
+        const fileUrl = required(metadata, "file", file);
+        const filePath = fileUrl.split(/[?#]/, 1)[0];
+        if (/^[a-z][a-z0-9+.-]*:/i.test(fileUrl)
+            || fileUrl.startsWith("/")
+            || filePath.split("/").includes("..")) {
+            throw fail(file, "file must be a relative path without '..'");
+        }
+        const summary = parseBullets(sections.summary, file, "summary");
+        if (!summary.length) throw fail(file, "summary section must contain at least one bullet");
+        const hidden = (metadata.hidden_from_main_grid ?? "false").toLowerCase();
+        if (!["true", "false"].includes(hidden)) {
+            throw fail(file, "hidden_from_main_grid must be true or false");
+        }
+        return {
+            id,
+            title,
+            category,
+            type: required(metadata, "type", file),
+            size: required(metadata, "size", file),
+            updated: metadata.updated ?? "",
+            fileUrl,
+            description: sections.description[0],
+            previewSummary: summary,
+            hiddenFromMainGrid: hidden === "true",
+        };
+    });
+    if (!documents.length) throw new Error(`${path.relative(root, directory)}: no Markdown files found`);
+    return documents;
+}
+
+function loadRefereeingCards() {
+    const directory = path.join(content, "refereeing");
+    const cards = markdownFiles(directory).map((file) => {
+        const { metadata, title, sections } = parseMarkdown(file);
+        const style = required(metadata, "style", file);
+        if (!["checklist", "pathway", "resources"].includes(style)) {
+            throw fail(file, `unsupported card style: ${style}`);
+        }
+        const icon = required(metadata, "icon", file);
+        if (!/^[a-z0-9-]+$/.test(icon)) throw fail(file, "icon must contain lowercase letters, digits, or hyphens");
+        return {
+            id: path.basename(file, ".md"),
+            title,
+            description: sections.description[0],
+            icon,
+            accent: metadata.accent ?? "dark",
+            style,
+            points: parseBullets(sections.points, file, "points"),
+            links: parseLinks(sections.links, file, "links"),
+            documents: parseLinks(sections.documents, file, "documents"),
+            file,
+        };
+    });
+    if (!cards.length) throw new Error(`${path.relative(root, directory)}: no Markdown files found`);
+    return cards;
+}
+
+function loadFixtures() {
+    const directory = path.join(content, "fixtures");
+    const introFile = path.join(directory, "intro.md");
+    const { metadata, title, sections } = parseMarkdown(introFile);
+    const cards = markdownFiles(directory)
+        .filter((file) => file !== introFile)
+        .map((file) => {
+            const parsed = parseMarkdown(file);
+            const accent = required(parsed.metadata, "accent", file);
+            if (!["dark", "gold"].includes(accent)) {
+                throw fail(file, "accent must be dark or gold");
+            }
+            const url = required(parsed.metadata, "url", file);
+            let parsedUrl;
+            try {
+                parsedUrl = new URL(url);
+            } catch {
+                throw fail(file, `invalid fixture URL: ${url}`);
+            }
+            if (!["https:", "http:"].includes(parsedUrl.protocol)) {
+                throw fail(file, "fixture URLs must use http or https");
+            }
+            return {
+                title: parsed.title,
+                description: parsed.sections.description[0],
+                eyebrow: required(parsed.metadata, "eyebrow", file),
+                button: required(parsed.metadata, "button", file),
+                url,
+                accent,
+            };
+        });
+    if (!cards.length) throw new Error(`${path.relative(root, directory)}: no fixture cards found`);
+    return {
+        badge: required(metadata, "badge", introFile),
+        provider: required(metadata, "provider", introFile),
+        title,
+        description: sections.description[0],
+        cards,
+    };
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+    })[character]);
+}
+
+function renderFixtures(fixtures) {
+    const output = [
+        '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-zinc-100">',
+        '<div class="flex items-start gap-4 sm:gap-5">',
+        '<div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-norfolkBlack-900 border border-norfolkGold-500/40 flex items-center justify-center text-norfolkGold-400 shrink-0"><i data-lucide="calendar-days" class="w-6 h-6 sm:w-7 sm:h-7"></i></div>',
+        '<div><div class="flex flex-wrap items-center gap-2 mb-1.5">',
+        `<span class="text-[11px] font-display font-extrabold uppercase tracking-wider text-norfolkBlack-900 bg-norfolkGold-400/30 border border-norfolkGold-500/40 px-2.5 py-0.5 rounded">${escapeHtml(fixtures.badge)}</span>`,
+        `<span class="text-xs text-zinc-500 font-medium">${escapeHtml(fixtures.provider)}</span>`,
+        "</div>",
+        `<h2 class="font-display font-extrabold text-xl sm:text-2xl uppercase tracking-tight text-norfolkBlack-900">${escapeHtml(fixtures.title)}</h2>`,
+        `<p class="text-zinc-600 text-sm sm:text-base mt-1.5 max-w-3xl leading-relaxed">${escapeHtml(fixtures.description)}</p>`,
+        "</div></div></div>",
+        '<div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 pt-6">',
+    ];
+    for (const card of fixtures.cards) {
+        const isDark = card.accent === "dark";
+        const border = isDark ? "norfolkBlack-900" : "norfolkGold-500";
+        const button = isDark
+            ? "bg-norfolkBlack-900 hover:bg-norfolkBlack-800 text-white"
+            : "bg-norfolkGold-500 hover:bg-norfolkGold-400 text-norfolkBlack-950";
+        const iconStyle = isDark ? "text-norfolkGold-400" : "";
+        output.push(
+            `<div class="rounded-xl bg-surfaceWarm border border-zinc-200 border-l-4 border-l-${border} p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"><div>`,
+            `<span class="inline-block text-[11px] font-display font-extrabold uppercase tracking-wider text-norfolkGold-600 mb-1">${escapeHtml(card.eyebrow)}</span>`,
+            `<h3 class="font-display font-black text-lg sm:text-xl uppercase tracking-tight text-norfolkBlack-900">${escapeHtml(card.title)}</h3>`,
+            `<p class="text-xs sm:text-sm text-zinc-600 mt-1">${escapeHtml(card.description)}</p></div>`,
+            `<a href="${escapeHtml(card.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 ${button} font-display font-extrabold uppercase tracking-wider text-xs px-5 py-3.5 rounded-lg shadow-sm transition-all shrink-0">`,
+            `<span>${escapeHtml(card.button)}</span><i data-lucide="external-link" class="w-4 h-4${iconStyle ? ` ${iconStyle}` : ""}"></i></a></div>`,
+        );
+    }
+    output.push("</div>");
+    return output.join("\n");
+}
+
+function renderRefereeing(cards, documents) {
+    const documentsById = new Map(documents.map((document) => [document.id, document]));
+    const output = ['<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">'];
+    for (const card of cards) {
+        if (!["dark", "gold"].includes(card.accent)) {
+            throw fail(card.file, "accent must be dark or gold");
+        }
+        const topBorder = card.accent === "dark" ? "norfolkBlack-900" : "norfolkGold-500";
+        const iconBox = card.accent === "dark"
+            ? "bg-norfolkBlack-900 text-norfolkGold-400"
+            : "bg-norfolkGold-500 text-norfolkBlack-950";
+        output.push(
+            `<div class="bg-white rounded-xl border border-zinc-200 border-t-4 border-t-${topBorder} p-6 sm:p-7 shadow-sm flex flex-col justify-between"><div>`,
+            `<div class="w-11 h-11 rounded-lg ${iconBox} flex items-center justify-center mb-5"><i data-lucide="${escapeHtml(card.icon)}" class="w-5 h-5"></i></div>`,
+            `<h3 class="font-display font-extrabold text-lg uppercase tracking-tight text-norfolkBlack-900 mb-2">${escapeHtml(card.title)}</h3>`,
+            `<p class="text-zinc-600 text-sm leading-relaxed mb-4">${escapeHtml(card.description)}</p>`,
+        );
+
+        if (card.points.length && card.style === "checklist") {
+            output.push('<ul class="space-y-2 text-xs text-zinc-700 border-t border-zinc-100 pt-4">');
+            for (const point of card.points) {
+                output.push(
+                    '<li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-norfolkGold-600 shrink-0"></i>'
+                    + `<span>${escapeHtml(point)}</span></li>`,
+                );
+            }
+            output.push("</ul>");
+        } else if (card.points.length && card.style === "pathway") {
+            output.push(
+                '<div class="bg-surfaceWarm rounded-lg p-3.5 border border-zinc-200 text-xs text-zinc-700 space-y-1.5">'
+                + '<p class="font-display font-bold uppercase tracking-wider text-norfolkBlack-900">Pathway Overview:</p>',
+            );
+            card.points.forEach((point, index) => output.push(`<p>${index + 1}. ${escapeHtml(point)}</p>`));
+            output.push("</div>");
+        } else if (card.points.length) {
+            throw fail(card.file, "resources cards cannot have points");
+        }
+
+        if (card.links.length) {
+            output.push('<div class="mt-6 pt-4 border-t border-zinc-100">');
+            for (const link of card.links) {
+                let parsed;
+                try {
+                    parsed = new URL(link.url);
+                } catch {
+                    throw fail(card.file, `invalid external link: ${link.url}`);
+                }
+                if (!["https:", "http:"].includes(parsed.protocol)) {
+                    throw fail(card.file, "links must use http or https");
+                }
+                output.push(
+                    `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-display font-extrabold uppercase tracking-wider text-norfolkBlack-900 hover:text-norfolkGold-600 transition-colors">`
+                    + `<span>${escapeHtml(link.label)}</span><i data-lucide="${escapeHtml(link.icon)}" class="w-4 h-4"></i></a>`,
+                );
+            }
+            output.push("</div>");
+        }
+
+        if (card.documents.length) {
+            output.push('<div class="space-y-2.5">');
+            for (const link of card.documents) {
+                const match = link.url.match(/^doc:([a-z0-9-]+)$/);
+                if (!match || !documentsById.has(match[1])) {
+                    throw fail(card.file, `unknown document reference: ${link.url}`);
+                }
+                output.push(
+                    `<button onclick="previewDoc('${match[1]}')" class="w-full flex items-center justify-between p-3 rounded-lg bg-surfaceWarm hover:bg-amber-50/70 border border-zinc-200 text-left transition-colors group">`
+                    + `<div class="flex items-center gap-2.5"><i data-lucide="${escapeHtml(link.icon)}" class="w-4 h-4 text-norfolkBlack-900"></i>`
+                    + `<span class="text-xs font-semibold text-norfolkBlack-900">${escapeHtml(link.label)}</span></div>`
+                    + '<span class="text-[11px] font-display font-bold text-zinc-500 group-hover:text-norfolkBlack-900">PDF &rarr;</span></button>',
+                );
+            }
+            output.push("</div>");
+        }
+        output.push("</div></div>");
+    }
+    output.push("</div>");
+    return output.join("\n");
+}
+
+function matchingDivEnd(text, start) {
+    divPattern.lastIndex = start;
+    let depth = 0;
+    let match;
+    while ((match = divPattern.exec(text)) !== null) {
+        if (match[0].toLowerCase().startsWith("</")) {
+            depth -= 1;
+            if (depth === 0) return match.index + match[0].length;
+        } else {
+            depth += 1;
+        }
+    }
+    throw new Error("Could not find the end of the refereeing card grid");
+}
+
+function build() {
+    if (!fs.existsSync(template)) throw new Error(`Missing website template: ${template}`);
+    const documents = loadDocuments();
+    const cards = loadRefereeingCards();
+    const fixtures = loadFixtures();
+    const sourceHtml = fs.readFileSync(template, "utf8");
+
+    const dataStart = sourceHtml.indexOf("        const documentsData = [");
+    const dataEnd = sourceHtml.indexOf("        const gridEl =", dataStart);
+    if (dataStart < 0 || dataEnd < 0) {
+        throw new Error("Could not locate the documents data block in template.html");
+    }
+    const encodedDocuments = JSON.stringify(documents, null, 12).replaceAll("</", "<\\/");
+    let outputHtml = sourceHtml.slice(0, dataStart)
+        + `        const documentsData = ${encodedDocuments};\n\n`
+        + sourceHtml.slice(dataEnd);
+
+    const fixturesMarker = "<!-- Fixtures Callout Banner -->";
+    const fixturesAt = outputHtml.indexOf(fixturesMarker);
+    const fixturesStart = outputHtml.indexOf(
+        '<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-zinc-100">',
+        fixturesAt,
+    );
+    const fixturesCardsMarker = "<!-- Dedicated League 1 & League 2 Cards -->";
+    const fixturesCardsMarkerAt = outputHtml.indexOf(fixturesCardsMarker, fixturesStart);
+    const fixturesGridStart = outputHtml.indexOf(
+        '<div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 pt-6">',
+        fixturesStart,
+    );
+    const documentsSectionMarker = "<!-- Main Content Container -->";
+    if (fixturesAt < 0 || fixturesStart < 0 || fixturesGridStart < 0
+        || fixturesCardsMarkerAt < fixturesStart || fixturesCardsMarkerAt > fixturesGridStart
+        || outputHtml.indexOf(documentsSectionMarker, fixturesGridStart) < 0) {
+        throw new Error("Could not locate the fixtures card in template.html");
+    }
+    const fixturesEnd = matchingDivEnd(outputHtml, fixturesGridStart);
+    outputHtml = outputHtml.slice(0, fixturesStart)
+        + renderFixtures(fixtures)
+        + outputHtml.slice(fixturesEnd);
+
+    const cardMarker = "<!-- Top 3 Pillars of Refereeing -->";
+    const markerAt = outputHtml.indexOf(cardMarker);
+    const gridStart = outputHtml.indexOf(
+        '<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">',
+        markerAt,
+    );
+    const contactMarker = "<!-- Refereeing Officer Contact Banner";
+    if (markerAt < 0 || gridStart < 0 || outputHtml.indexOf(contactMarker, gridStart) < 0) {
+        throw new Error("Could not locate the refereeing card grid in template.html");
+    }
+    const gridEnd = matchingDivEnd(outputHtml, gridStart);
+    outputHtml = outputHtml.slice(0, gridStart)
+        + renderRefereeing(cards, documents)
+        + outputHtml.slice(gridEnd);
+
+    outputHtml = outputHtml.replace(
+        "        function renderDocuments(filter = 'all') {",
+        "        function escapeHtml(value) {\n"
+        + "            const element = document.createElement('span');\n"
+        + "            element.textContent = String(value);\n"
+        + "            return element.innerHTML;\n"
+        + "        }\n\n"
+        + "        function renderDocuments(filter = 'all') {",
+    );
+    for (const [raw, escaped] of [
+        ["${doc.type}", "${escapeHtml(doc.type)}"],
+        ["${doc.updated}", "${escapeHtml(doc.updated)}"],
+        ["${doc.title}", "${escapeHtml(doc.title)}"],
+        ["${doc.description}", "${escapeHtml(doc.description)}"],
+        ["${doc.size}", "${escapeHtml(doc.size)}"],
+        ["${item}", "${escapeHtml(item)}"],
+    ]) {
+        outputHtml = outputHtml.replaceAll(raw, escaped);
+    }
+
+    fs.mkdirSync(dist, { recursive: true });
+    fs.writeFileSync(path.join(dist, "index.html"), outputHtml, "utf8");
+    fs.cpSync(assets, path.join(dist, "assets"), { recursive: true });
+    console.log(`Built dist/index.html (${documents.length} documents, ${cards.length} refereeing cards)`);
+}
+
+try {
+    build();
+} catch (error) {
+    console.error(`Build failed: ${error.message}`);
+    process.exitCode = 1;
+}

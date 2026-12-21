@@ -1,0 +1,75 @@
+# Norfolk Korfball website
+
+The build uses the root-level `template.html` for the page structure and styling. Website card data lives in Markdown under `content/`, and website assets are in the root-level `assets/` folder. The `original/` folder is left unchanged. Run the builder from the project root:
+
+```sh
+node build.mjs
+```
+
+The generated site is written to `dist/index.html`, with assets copied from `assets/` to `dist/assets/`.
+
+To serve the generated site locally, run:
+
+```sh
+node serve.mjs
+```
+
+Then open `http://127.0.0.1:8080`. Build the site first with `node build.mjs`. To use another port, set `PORT` (for example, `PORT=3000 node serve.mjs`).
+
+## Fixtures card
+
+Edit `content/fixtures/intro.md` to change the section badge, provider label, heading, and description. Each additional Markdown file in `content/fixtures/` creates a league card:
+
+```markdown
+---
+eyebrow: Top Flight Division
+url: https://example.com/fixtures
+button: League Portal
+accent: dark
+---
+# Norfolk League 1
+Fixtures, results, and the league table.
+```
+
+`accent` can be `dark` or `gold`; the URL must use `http` or `https`.
+
+## Document cards
+
+Add one Markdown file per document in `content/documents/`:
+
+```markdown
+---
+id: policy
+category: governance
+type: PDF
+size: 120 KB
+updated: October 2026
+file: assets/documents/policy.pdf
+hidden_from_main_grid: false
+---
+# Policy title
+Short description shown on the card.
+## Summary
+- First preview point
+- Second preview point
+```
+
+Allowed categories are `rules`, `governance`, and `forms`. Omit `updated` when no date should be shown. Set `hidden_from_main_grid: true` for documents used in the refereeing resources but not in the main document grid.
+
+## Refereeing cards
+
+Add one Markdown file per card in `content/refereeing/`:
+
+```markdown
+---
+style: checklist
+icon: whistle
+accent: dark
+---
+# Card title
+Card description.
+## Points
+- A checklist item
+```
+
+`style` can be `checklist`, `pathway`, or `resources`; `accent` can be `dark` or `gold`. Use an optional `## Links` section for external links (`- [Label](https://example.com) | icon=arrow-up-right`) and `## Documents` for links to document previews (`- [Label](doc:policy) | icon=file-text`).
