@@ -57,6 +57,8 @@ Short description shown on the card.
 
 `category` must be a lowercase slug using letters, digits, or hyphens. The filter pills are generated from the categories of documents shown in the main grid; hidden documents do not add empty filters. Existing categories retain friendly labels, while new categories are title-cased automatically. Omit `updated` when no date should be shown. Set `hidden_from_main_grid: true` for documents used in the refereeing resources but not in the main document grid.
 
+Edit `content/documents/intro.md` to control the documents section badge, heading, and description. The intro file is not treated as a document card.
+
 ## Refereeing cards
 
 Add one Markdown file per card in `content/refereeing/`:
@@ -74,3 +76,5 @@ Card description.
 ```
 
 `style` can be `checklist`, `pathway`, or `resources`; `accent` can be `dark` or `gold`. Use an optional `## Links` section for external links (`- [Label](https://example.com) | icon=arrow-up-right`) and `## Documents` for links to document previews (`- [Label](doc:policy) | icon=file-text`).
+
+Edit `content/refereeing/intro.md` to control the refereeing section badge, heading, and description. The intro file is not treated as a card.

@@ -101,10 +101,24 @@ function markdownFiles(directory) {
         .map((name) => path.join(directory, name));
 }
 
+function cardMarkdownFiles(directory) {
+    return markdownFiles(directory).filter((file) => path.basename(file) !== "intro.md");
+}
+
+function loadSectionIntro(directory) {
+    const file = path.join(directory, "intro.md");
+    const { metadata, title, sections } = parseMarkdown(file);
+    return {
+        badge: required(metadata, "badge", file),
+        title,
+        description: sections.description[0],
+    };
+}
+
 function loadDocuments() {
     const directory = path.join(content, "documents");
     const seen = new Set();
-    const documents = markdownFiles(directory).map((file) => {
+    const documents = cardMarkdownFiles(directory).map((file) => {
         const { metadata, title, sections } = parseMarkdown(file);
         const id = required(metadata, "id", file);
         if (!/^[a-z0-9-]+$/.test(id)) {
@@ -149,7 +163,7 @@ function loadDocuments() {
 
 function loadRefereeingCards() {
     const directory = path.join(content, "refereeing");
-    const cards = markdownFiles(directory).map((file) => {
+    const cards = cardMarkdownFiles(directory).map((file) => {
         const { metadata, title, sections } = parseMarkdown(file);
         const style = required(metadata, "style", file);
         if (!["checklist", "pathway", "resources"].includes(style)) {
@@ -309,6 +323,25 @@ function populateHeaderFixtureLinks(html, fixtures) {
     return output;
 }
 
+function populateSectionIntros(html, documentsIntro, refereeingIntro) {
+    const values = {
+        "{{DOCUMENTS_INTRO_BADGE}}": documentsIntro.badge,
+        "{{DOCUMENTS_INTRO_TITLE}}": documentsIntro.title,
+        "{{DOCUMENTS_INTRO_DESCRIPTION}}": documentsIntro.description,
+        "{{REFEREEING_INTRO_BADGE}}": refereeingIntro.badge,
+        "{{REFEREEING_INTRO_TITLE}}": refereeingIntro.title,
+        "{{REFEREEING_INTRO_DESCRIPTION}}": refereeingIntro.description,
+    };
+    let output = html;
+    for (const [token, value] of Object.entries(values)) {
+        if (!output.includes(token)) {
+            throw new Error(`Missing ${token} placeholder in template.html`);
+        }
+        output = output.replaceAll(token, escapeHtml(value));
+    }
+    return output;
+}
+
 function renderRefereeing(cards, documents) {
     const documentsById = new Map(documents.map((document) => [document.id, document]));
     const output = ['<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">'];
@@ -407,7 +440,9 @@ function matchingDivEnd(text, start) {
 function build() {
     if (!fs.existsSync(template)) throw new Error(`Missing website template: ${template}`);
     const documents = loadDocuments();
+    const documentsIntro = loadSectionIntro(path.join(content, "documents"));
     const cards = loadRefereeingCards();
+    const refereeingIntro = loadSectionIntro(path.join(content, "refereeing"));
     const fixtures = loadFixtures();
     const sourceHtml = fs.readFileSync(template, "utf8");
 
@@ -421,6 +456,7 @@ function build() {
         + `        const documentsData = ${encodedDocuments};\n\n`
         + sourceHtml.slice(dataEnd);
     outputHtml = populateHeaderFixtureLinks(outputHtml, fixtures);
+    outputHtml = populateSectionIntros(outputHtml, documentsIntro, refereeingIntro);
     const documentFiltersPlaceholder = "{{DOCUMENT_FILTERS}}";
     if (!outputHtml.includes(documentFiltersPlaceholder)) {
         throw new Error("Missing document filter placeholder in template.html");
