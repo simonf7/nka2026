@@ -16,6 +16,10 @@ node serve.mjs
 
 Then open `http://127.0.0.1:8080`. The server runs `build.mjs` before serving. To use another port, set `PORT` (for example, `PORT=3000 node serve.mjs`).
 
+## GitHub Pages
+
+The GitHub Actions workflow builds the site with Node.js 22 and deploys `dist/` on pushes to `master`. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**.
+
 ## Fixtures card
 
 Edit `content/fixtures/intro.md` to change the section badge, provider label, heading, and description. Each additional Markdown file in `content/fixtures/` creates a league card:
