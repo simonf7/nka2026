@@ -412,7 +412,7 @@ function renderRefereeing(cards, documents) {
         }
 
         if (card.links.length) {
-            output.push('<div class="mt-6 pt-4 border-t border-zinc-100">');
+            output.push('<div class="mt-4 pt-3 border-t border-zinc-100">');
             for (const link of card.links) {
                 let parsed;
                 try {
@@ -432,7 +432,7 @@ function renderRefereeing(cards, documents) {
         }
 
         if (card.documents.length) {
-            output.push('<div class="space-y-2.5">');
+            output.push(`<div class="${card.links.length ? "mt-3 " : ""}space-y-2.5">`);
             for (const link of card.documents) {
                 const match = link.url.match(/^doc:([a-z0-9-]+)$/);
                 if (!match || !documentsById.has(match[1])) {
