@@ -114,8 +114,8 @@ function loadDocuments() {
         seen.add(id);
 
         const category = required(metadata, "category", file);
-        if (!["rules", "governance", "forms"].includes(category)) {
-            throw fail(file, `unsupported category: ${category}`);
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(category)) {
+            throw fail(file, "category must be a lowercase slug using letters, digits, or hyphens");
         }
         const fileUrl = required(metadata, "file", file);
         const filePath = fileUrl.split(/[?#]/, 1)[0];
@@ -260,6 +260,31 @@ function renderFixtures(fixtures) {
     return output.join("\n");
 }
 
+function renderDocumentFilters(documents) {
+    const categories = [...new Set(
+        documents.filter((document) => !document.hiddenFromMainGrid)
+            .map((document) => document.category),
+    )].sort();
+    const labels = {
+        forms: "Forms & Minutes",
+        governance: "Governance & Welfare",
+        rules: "League Rules",
+    };
+    const buttonClasses = "filter-btn px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-wider bg-white border border-zinc-300 text-zinc-700 hover:bg-zinc-100 transition-colors";
+    const output = [
+        '<button data-filter="all" class="filter-btn active px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-wider bg-norfolkBlack-900 text-norfolkGold-400 transition-colors">All Files</button>',
+    ];
+    for (const category of categories) {
+        const label = Object.hasOwn(labels, category)
+            ? labels[category]
+            : category.replace(/-/g, " ").replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+        output.push(
+            `<button data-filter="${escapeHtml(category)}" class="${buttonClasses}">${escapeHtml(label)}</button>`,
+        );
+    }
+    return output.join("\n");
+}
+
 function populateHeaderFixtureLinks(html, fixtures) {
     const headerCards = fixtures.cards.filter((card) => card.navLabel.trim());
     if (headerCards.length !== 2) {
@@ -396,6 +421,14 @@ function build() {
         + `        const documentsData = ${encodedDocuments};\n\n`
         + sourceHtml.slice(dataEnd);
     outputHtml = populateHeaderFixtureLinks(outputHtml, fixtures);
+    const documentFiltersPlaceholder = "{{DOCUMENT_FILTERS}}";
+    if (!outputHtml.includes(documentFiltersPlaceholder)) {
+        throw new Error("Missing document filter placeholder in template.html");
+    }
+    outputHtml = outputHtml.replace(
+        documentFiltersPlaceholder,
+        renderDocumentFilters(documents),
+    );
 
     const fixturesMarker = "<!-- Fixtures Callout Banner -->";
     const fixturesAt = outputHtml.indexOf(fixturesMarker);
