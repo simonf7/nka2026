@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
@@ -25,8 +26,23 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
     console.error("PORT must be an integer between 1 and 65535.");
     process.exit(1);
 }
+
+const build = spawnSync(process.execPath, ["build.mjs"], {
+    cwd: projectRoot,
+    stdio: "inherit",
+});
+if (build.error) {
+    console.error(`Could not run build.mjs: ${build.error.message}`);
+    process.exit(1);
+}
+if (build.status !== 0) {
+    const reason = build.signal ? `terminated by signal ${build.signal}` : `exited with code ${build.status}`;
+    console.error(`Build failed (${reason}); server was not started.`);
+    process.exit(build.status ?? 1);
+}
+
 if (!fs.existsSync(path.join(distDirectory, "index.html"))) {
-    console.error("dist/index.html is missing. Run `node build.mjs` first.");
+    console.error("Build completed without creating dist/index.html; server was not started.");
     process.exit(1);
 }
 

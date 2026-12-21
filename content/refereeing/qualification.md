@@ -10,4 +10,4 @@ Whether you are a player looking to deepen your understanding of the rules or ai
 - Attend a practical Theory & Court Positioning Workshop
 - Complete mentored assessments in Norfolk League games
 ## Links
-- [England Korfball Refereeing Courses](https://englandkorfball.co.uk/refereeing/) | icon=arrow-up-right
+- [England Korfball Refereeing Info](https://englandkorfball.co.uk/get-involved/referee/) | icon=arrow-up-right

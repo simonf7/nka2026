@@ -14,7 +14,7 @@ To serve the generated site locally, run:
 node serve.mjs
 ```
 
-Then open `http://127.0.0.1:8080`. Build the site first with `node build.mjs`. To use another port, set `PORT` (for example, `PORT=3000 node serve.mjs`).
+Then open `http://127.0.0.1:8080`. The server runs `build.mjs` before serving. To use another port, set `PORT` (for example, `PORT=3000 node serve.mjs`).
 
 ## Fixtures card
 
