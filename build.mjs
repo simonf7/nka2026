@@ -201,6 +201,7 @@ function loadFixtures() {
                 description: parsed.sections.description[0],
                 eyebrow: required(parsed.metadata, "eyebrow", file),
                 button: required(parsed.metadata, "button", file),
+                navLabel: parsed.metadata.nav_label ?? "",
                 url,
                 accent,
             };
@@ -257,6 +258,30 @@ function renderFixtures(fixtures) {
     }
     output.push("</div>");
     return output.join("\n");
+}
+
+function populateHeaderFixtureLinks(html, fixtures) {
+    const headerCards = fixtures.cards.filter((card) => card.navLabel.trim());
+    if (headerCards.length !== 2) {
+        throw new Error("Exactly two fixture cards must define nav_label for the header links");
+    }
+
+    let output = html;
+    for (const [index, card] of headerCards.entries()) {
+        const values = {
+            URL: card.url,
+            NAV_LABEL: card.navLabel,
+            TITLE: `${card.title} Fixtures`,
+        };
+        for (const [field, value] of Object.entries(values)) {
+            const token = `{{FIXTURE_${index + 1}_${field}}}`;
+            if (!output.includes(token)) {
+                throw new Error(`Missing ${token} placeholder in template.html`);
+            }
+            output = output.replaceAll(token, escapeHtml(value));
+        }
+    }
+    return output;
 }
 
 function renderRefereeing(cards, documents) {
@@ -370,6 +395,7 @@ function build() {
     let outputHtml = sourceHtml.slice(0, dataStart)
         + `        const documentsData = ${encodedDocuments};\n\n`
         + sourceHtml.slice(dataEnd);
+    outputHtml = populateHeaderFixtureLinks(outputHtml, fixtures);
 
     const fixturesMarker = "<!-- Fixtures Callout Banner -->";
     const fixturesAt = outputHtml.indexOf(fixturesMarker);

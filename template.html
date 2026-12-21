@@ -99,14 +99,14 @@
                     <a href="#documents" class="text-xs font-display uppercase tracking-wider font-bold text-zinc-300 hover:text-norfolkGold-400 transition-colors">Documents</a>
                     <a href="#refereeing" class="text-xs font-display uppercase tracking-wider font-bold text-zinc-300 hover:text-norfolkGold-400 transition-colors">Refereeing</a>
                     <div class="flex items-center gap-2">
-                        <a href="https://englandkorfball.leaguerepublic.com/fg/1_928425512.html" target="_blank" rel="noopener noreferrer" 
+                        <a href="{{FIXTURE_1_URL}}" target="_blank" rel="noopener noreferrer" 
                            class="inline-flex items-center gap-1.5 bg-norfolkGold-500 hover:bg-norfolkGold-400 text-norfolkBlack-950 font-display font-extrabold uppercase tracking-wider text-xs px-3.5 py-2.5 rounded-lg shadow-sm transition-all">
-                            <span>League 1</span>
+                            <span>{{FIXTURE_1_NAV_LABEL}}</span>
                             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                         </a>
-                        <a href="https://englandkorfball.leaguerepublic.com/fg/1_287445385.html" target="_blank" rel="noopener noreferrer" 
+                        <a href="{{FIXTURE_2_URL}}" target="_blank" rel="noopener noreferrer" 
                            class="inline-flex items-center gap-1.5 bg-norfolkBlack-800 hover:bg-zinc-800 border border-norfolkGold-500/60 text-norfolkGold-400 font-display font-extrabold uppercase tracking-wider text-xs px-3.5 py-2.5 rounded-lg shadow-sm transition-all">
-                            <span>League 2</span>
+                            <span>{{FIXTURE_2_NAV_LABEL}}</span>
                             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                         </a>
                     </div>
@@ -128,12 +128,12 @@
 
         <!-- Mobile Dropdown Drawer -->
         <div id="mobile-menu" class="hidden md:hidden bg-norfolkBlack-900 border-t border-zinc-800 px-4 pt-3 pb-5 space-y-2">
-            <a href="https://englandkorfball.leaguerepublic.com/fg/1_928425512.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-norfolkGold-400 bg-norfolkBlack-800/80 hover:bg-norfolkBlack-800">
-                <span>Norfolk League 1 Fixtures</span>
+            <a href="{{FIXTURE_1_URL}}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-norfolkGold-400 bg-norfolkBlack-800/80 hover:bg-norfolkBlack-800">
+                <span>{{FIXTURE_1_TITLE}}</span>
                 <i data-lucide="external-link" class="w-4 h-4"></i>
             </a>
-            <a href="https://englandkorfball.leaguerepublic.com/fg/1_287445385.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-norfolkGold-400 bg-norfolkBlack-800/80 hover:bg-norfolkBlack-800">
-                <span>Norfolk League 2 Fixtures</span>
+            <a href="{{FIXTURE_2_URL}}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-norfolkGold-400 bg-norfolkBlack-800/80 hover:bg-norfolkBlack-800">
+                <span>{{FIXTURE_2_TITLE}}</span>
                 <i data-lucide="external-link" class="w-4 h-4"></i>
             </a>
             <a href="#fixtures" class="block px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-zinc-200 hover:bg-norfolkBlack-800 hover:text-norfolkGold-400">Fixtures Overview</a>
@@ -165,14 +165,14 @@
 
                 <!-- Quick Access Action Row -->
                 <div class="flex flex-wrap items-center gap-3 sm:gap-4">
-                    <a href="https://englandkorfball.leaguerepublic.com/fg/1_928425512.html" target="_blank" rel="noopener noreferrer"
+                    <a href="{{FIXTURE_1_URL}}" target="_blank" rel="noopener noreferrer"
                        class="inline-flex items-center justify-center gap-2 bg-norfolkGold-500 hover:bg-norfolkGold-400 text-norfolkBlack-950 font-display font-extrabold uppercase tracking-wider text-xs sm:text-sm px-6 py-3.5 rounded-lg shadow-md transition-all hover:-translate-y-0.5 w-full sm:w-auto">
-                        <span>Norfolk League 1 Fixtures</span>
+                        <span>{{FIXTURE_1_TITLE}}</span>
                         <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
                     </a>
-                    <a href="https://englandkorfball.leaguerepublic.com/fg/1_287445385.html" target="_blank" rel="noopener noreferrer"
+                    <a href="{{FIXTURE_2_URL}}" target="_blank" rel="noopener noreferrer"
                        class="inline-flex items-center justify-center gap-2 bg-norfolkGold-500/15 hover:bg-norfolkGold-500/25 border border-norfolkGold-500 text-norfolkGold-400 font-display font-extrabold uppercase tracking-wider text-xs sm:text-sm px-6 py-3.5 rounded-lg shadow-md transition-all hover:-translate-y-0.5 w-full sm:w-auto">
-                        <span>Norfolk League 2 Fixtures</span>
+                        <span>{{FIXTURE_2_TITLE}}</span>
                         <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
                     </a>
                     <a href="#documents"

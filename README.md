@@ -23,6 +23,7 @@ Edit `content/fixtures/intro.md` to change the section badge, provider label, he
 ```markdown
 ---
 eyebrow: Top Flight Division
+nav_label: League 1
 url: https://example.com/fixtures
 button: League Portal
 accent: dark
@@ -31,7 +32,7 @@ accent: dark
 Fixtures, results, and the league table.
 ```
 
-`accent` can be `dark` or `gold`; the URL must use `http` or `https`.
+`accent` can be `dark` or `gold`; the URL must use `http` or `https`. The two fixture files with `nav_label` set also provide the league buttons in the desktop and mobile header, as well as the hero buttons.
 
 ## Document cards
 
