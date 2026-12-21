@@ -105,6 +105,12 @@ function cardMarkdownFiles(directory) {
     return markdownFiles(directory).filter((file) => path.basename(file) !== "intro.md");
 }
 
+function formatFileSize(bytes) {
+    if (bytes === 0) return "0 KB";
+    if (bytes < 1024 * 1024) return `${Math.ceil(bytes / 1024)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, "")} MB`;
+}
+
 function loadSectionIntro(directory) {
     const file = path.join(directory, "intro.md");
     const { metadata, title, sections } = parseMarkdown(file);
@@ -132,12 +138,37 @@ function loadDocuments() {
             throw fail(file, "category must be a lowercase slug using letters, digits, or hyphens");
         }
         const fileUrl = required(metadata, "file", file);
-        const filePath = fileUrl.split(/[?#]/, 1)[0];
+        const encodedFilePath = fileUrl.split(/[?#]/, 1)[0];
+        let filePath;
+        try {
+            filePath = decodeURIComponent(encodedFilePath);
+        } catch {
+            throw fail(file, "file path contains invalid URL encoding");
+        }
         if (/^[a-z][a-z0-9+.-]*:/i.test(fileUrl)
-            || fileUrl.startsWith("/")
+            || encodedFilePath.startsWith("/")
             || filePath.split("/").includes("..")) {
             throw fail(file, "file must be a relative path without '..'");
         }
+        const localFile = path.resolve(root, filePath);
+        const relativeFile = path.relative(root, localFile);
+        if (relativeFile === ".." || relativeFile.startsWith(`..${path.sep}`) || path.isAbsolute(relativeFile)) {
+            throw fail(file, "file must resolve inside the project directory");
+        }
+        let bytes = 0;
+        let fileStats;
+        try {
+            fileStats = fs.statSync(localFile);
+        } catch (error) {
+            if (!["ENOENT", "ENOTDIR"].includes(error.code)) {
+                throw fail(file, `could not inspect document file "${fileUrl}": ${error.message}`);
+            }
+            console.warn(`Warning: ${path.relative(root, file)} references missing file ${fileUrl}; size set to 0 KB`);
+        }
+        if (fileStats && !fileStats.isFile()) {
+            throw fail(file, `document path is not a file: ${fileUrl}`);
+        }
+        if (fileStats) bytes = fileStats.size;
         const summary = parseBullets(sections.summary, file, "summary");
         if (!summary.length) throw fail(file, "summary section must contain at least one bullet");
         const hidden = (metadata.hidden_from_main_grid ?? "false").toLowerCase();
@@ -148,8 +179,8 @@ function loadDocuments() {
             id,
             title,
             category,
-            type: required(metadata, "type", file),
-            size: required(metadata, "size", file),
+            type: path.extname(filePath).slice(1).toUpperCase() || "FILE",
+            size: formatFileSize(bytes),
             updated: metadata.updated ?? "",
             fileUrl,
             description: sections.description[0],

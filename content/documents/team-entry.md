@@ -1,8 +1,6 @@
 ---
 id: team-entry
 category: forms
-type: PDF
-size: 185 KB
 updated: August 2026
 file: assets/documents/league-entry-club-registration.pdf
 ---

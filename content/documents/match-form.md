@@ -1,8 +1,6 @@
 ---
 id: match-form
 category: forms
-type: PDF
-size: 131 KB
 file: assets/documents/match-form.pdf
 ---
 # Norfolk League Match Form

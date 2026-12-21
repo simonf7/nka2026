@@ -1,8 +1,6 @@
 ---
 id: ikf-rules
 category: rules
-type: PDF
-size: 1.4 MB
 updated: January 2026
 file: assets/documents/ikf-rules-2026.pdf
 hidden_from_main_grid: true

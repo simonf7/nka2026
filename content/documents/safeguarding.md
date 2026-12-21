@@ -1,8 +1,6 @@
 ---
 id: safeguarding
 category: governance
-type: PDF
-size: 540 KB
 updated: August 2026
 file: assets/documents/safeguarding-welfare-policy.pdf
 ---

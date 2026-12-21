@@ -1,8 +1,6 @@
 ---
 id: league-rules
 category: rules
-type: PDF
-size: 420 KB
 updated: September 2026
 file: assets/documents/norfolk-league-rules.pdf
 ---

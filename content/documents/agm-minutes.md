@@ -1,8 +1,6 @@
 ---
 id: agm-minutes
 category: forms
-type: PDF
-size: 290 KB
 updated: July 2026
 file: assets/documents/2026-agm-minutes-financial-summary.pdf
 ---

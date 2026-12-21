@@ -1,8 +1,6 @@
 ---
 id: shot-clock
 category: rules
-type: PDF
-size: 260 KB
 updated: September 2026
 file: assets/documents/shot-clock-operator-guide.pdf
 hidden_from_main_grid: true

@@ -1,8 +1,6 @@
 ---
 id: constitution
 category: governance
-type: PDF
-size: 315 KB
 updated: July 2026
 file: assets/documents/nka-constitution-governance.pdf
 ---

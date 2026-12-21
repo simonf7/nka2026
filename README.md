@@ -42,8 +42,6 @@ Add one Markdown file per document in `content/documents/`:
 ---
 id: policy
 category: governance
-type: PDF
-size: 120 KB
 updated: October 2026
 file: assets/documents/policy.pdf
 hidden_from_main_grid: false
@@ -55,7 +53,7 @@ Short description shown on the card.
 - Second preview point
 ```
 
-`category` must be a lowercase slug using letters, digits, or hyphens. The filter pills are generated from the categories of documents shown in the main grid; hidden documents do not add empty filters. Existing categories retain friendly labels, while new categories are title-cased automatically. Omit `updated` when no date should be shown. Set `hidden_from_main_grid: true` for documents used in the refereeing resources but not in the main document grid.
+The displayed file type is derived from the `file` extension, and the size is read from the matching local file; a missing file is reported as `0 KB`. `category` must be a lowercase slug using letters, digits, or hyphens. The filter pills are generated from the categories of documents shown in the main grid; hidden documents do not add empty filters. Existing categories retain friendly labels, while new categories are title-cased automatically. Omit `updated` when no date should be shown. Set `hidden_from_main_grid: true` for documents used in the refereeing resources but not in the main document grid.
 
 Edit `content/documents/intro.md` to control the documents section badge, heading, and description. The intro file is not treated as a document card.
 

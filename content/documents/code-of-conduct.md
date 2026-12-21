@@ -1,8 +1,6 @@
 ---
 id: code-of-conduct
 category: governance
-type: PDF
-size: 210 KB
 updated: September 2026
 file: assets/documents/code-of-conduct.pdf
 ---

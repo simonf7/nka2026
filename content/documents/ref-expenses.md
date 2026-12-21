@@ -1,8 +1,6 @@
 ---
 id: ref-expenses
 category: forms
-type: PDF
-size: 140 KB
 updated: September 2026
 file: assets/documents/norfolk-referee-expense-claim.pdf
 hidden_from_main_grid: true
