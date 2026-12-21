@@ -27,18 +27,26 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
     process.exit(1);
 }
 
-const build = spawnSync(process.execPath, ["build.mjs"], {
-    cwd: projectRoot,
-    stdio: "inherit",
-});
-if (build.error) {
-    console.error(`Could not run build.mjs: ${build.error.message}`);
-    process.exit(1);
+function runBuild() {
+    const build = spawnSync(process.execPath, ["build.mjs"], {
+        cwd: projectRoot,
+        stdio: "inherit",
+    });
+    if (build.error) {
+        console.error(`Could not run build.mjs: ${build.error.message}`);
+        return false;
+    }
+    if (build.status !== 0) {
+        const reason = build.signal ? `terminated by signal ${build.signal}` : `exited with code ${build.status}`;
+        console.error(`Build failed (${reason}).`);
+        return false;
+    }
+    return true;
 }
-if (build.status !== 0) {
-    const reason = build.signal ? `terminated by signal ${build.signal}` : `exited with code ${build.status}`;
-    console.error(`Build failed (${reason}); server was not started.`);
-    process.exit(build.status ?? 1);
+
+if (!runBuild()) {
+    console.error("Server was not started.");
+    process.exit(1);
 }
 
 if (!fs.existsSync(path.join(distDirectory, "index.html"))) {
@@ -51,6 +59,17 @@ const distRoot = fs.realpathSync(distDirectory);
 function isWithinDist(filePath) {
     const relativePath = path.relative(distRoot, filePath);
     return relativePath === "" || (!relativePath.startsWith(`..${path.sep}`) && relativePath !== ".." && !path.isAbsolute(relativePath));
+}
+
+let rebuildTimer;
+function scheduleBuild(source) {
+    clearTimeout(rebuildTimer);
+    rebuildTimer = setTimeout(() => {
+        console.log(`Source change detected in ${source}; rebuilding.`);
+        if (!runBuild()) {
+            console.error("Continuing to serve the last successfully built site.");
+        }
+    }, 150);
 }
 
 async function serve(request, response) {
@@ -128,6 +147,34 @@ server.on("error", (error) => {
     console.error(`Could not start local server: ${error.message}`);
     process.exitCode = 1;
 });
+
+function watchSource(directory, { recursive = false, files } = {}) {
+    const relativeDirectory = path.relative(projectRoot, directory) || ".";
+    let watcher;
+    try {
+        watcher = fs.watch(directory, { recursive }, (_eventType, filename) => {
+            const name = filename?.toString();
+            if (files && name && !files.has(name)) return;
+            const source = name
+                ? path.relative(projectRoot, path.join(directory, name))
+                : relativeDirectory;
+            scheduleBuild(source);
+        });
+    } catch (error) {
+        console.error(`Could not watch ${relativeDirectory}: ${error.message}`);
+        process.exit(1);
+    }
+    watcher.on("error", (error) => {
+        console.error(`Watching ${relativeDirectory} failed: ${error.message}`);
+        process.exit(1);
+    });
+}
+
+watchSource(projectRoot, { files: new Set(["build.mjs", "template.html"]) });
+watchSource(path.join(projectRoot, "content"), { recursive: true });
+watchSource(path.join(projectRoot, "assets"), { recursive: true });
+console.log("Watching build.mjs, template.html, content/, and assets/ for changes.");
+
 server.listen(port, "127.0.0.1", () => {
     console.log(`Serving dist/ at http://127.0.0.1:${port}`);
 });
