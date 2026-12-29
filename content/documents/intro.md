@@ -2,4 +2,4 @@
 badge: Governance & Administration
 ---
 # Association Documents
-Download official Norfolk Korfball Association policies, league competition rules, registration forms, and AGM records.
+Download the NKA match form, child protection consent form, codes of conduct, league rules, and constitution.

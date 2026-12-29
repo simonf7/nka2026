@@ -137,6 +137,12 @@ function loadDocuments() {
         if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(category)) {
             throw fail(file, "category must be a lowercase slug using letters, digits, or hyphens");
         }
+        const sortOrder = metadata.sort_order === undefined
+            ? Number.MAX_SAFE_INTEGER
+            : Number(metadata.sort_order);
+        if (!Number.isSafeInteger(sortOrder) || sortOrder < 1) {
+            throw fail(file, "sort_order must be a positive integer");
+        }
         const fileUrl = required(metadata, "file", file);
         const encodedFilePath = fileUrl.split(/[?#]/, 1)[0];
         let filePath;
@@ -176,6 +182,7 @@ function loadDocuments() {
             throw fail(file, "hidden_from_main_grid must be true or false");
         }
         return {
+            sortOrder,
             id,
             title,
             category,
@@ -188,8 +195,10 @@ function loadDocuments() {
             hiddenFromMainGrid: hidden === "true",
         };
     });
-    if (!documents.length) throw new Error(`${path.relative(root, directory)}: no Markdown files found`);
-    return documents;
+    documents.sort((first, second) => first.sortOrder - second.sortOrder);
+    const orderedDocuments = documents.map(({ sortOrder, ...document }) => document);
+    if (!orderedDocuments.length) throw new Error(`${path.relative(root, directory)}: no Markdown files found`);
+    return orderedDocuments;
 }
 
 function loadRefereeingCards() {
