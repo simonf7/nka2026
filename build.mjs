@@ -320,7 +320,6 @@ function loadFixtures() {
                 description: parsed.sections.description[0],
                 eyebrow: required(parsed.metadata, "eyebrow", file),
                 button: required(parsed.metadata, "button", file),
-                navLabel: parsed.metadata.nav_label ?? "",
                 url,
                 accent,
             };
@@ -351,8 +350,6 @@ function fixtureAccentClasses(accent) {
             border: "norfolkBlack-900",
             button: "bg-norfolkBlack-900 hover:bg-norfolkBlack-800 text-white",
             icon: "text-norfolkGold-400",
-            headerDesktop: "bg-norfolkBlack-800 hover:bg-zinc-800 border border-norfolkGold-500/60 text-norfolkGold-400",
-            headerMobile: "text-norfolkGold-400 bg-norfolkBlack-800/80 hover:bg-norfolkBlack-800",
         };
     }
     if (accent === "gold") {
@@ -360,8 +357,6 @@ function fixtureAccentClasses(accent) {
             border: "norfolkGold-500",
             button: "bg-norfolkGold-500 hover:bg-norfolkGold-400 text-norfolkBlack-950",
             icon: "",
-            headerDesktop: "bg-norfolkGold-500 hover:bg-norfolkGold-400 text-norfolkBlack-950",
-            headerMobile: "text-norfolkBlack-950 bg-norfolkGold-500 hover:bg-norfolkGold-400",
         };
     }
     throw new Error(`Unsupported fixture accent: ${accent}`);
@@ -419,33 +414,6 @@ function renderDocumentFilters(documents) {
         );
     }
     return output.join("\n");
-}
-
-function populateHeaderFixtureLinks(html, fixtures) {
-    const headerCards = fixtures.cards.filter((card) => card.navLabel.trim());
-    if (headerCards.length !== 2) {
-        throw new Error("Exactly two fixture cards must define nav_label for the header links");
-    }
-
-    let output = html;
-    for (const [index, card] of headerCards.entries()) {
-        const styles = fixtureAccentClasses(card.accent);
-        const values = {
-            URL: card.url,
-            NAV_LABEL: card.navLabel,
-            TITLE: `${card.title} Fixtures`,
-            DESKTOP_ACCENT_CLASSES: styles.headerDesktop,
-            MOBILE_ACCENT_CLASSES: styles.headerMobile,
-        };
-        for (const [field, value] of Object.entries(values)) {
-            const token = `{{FIXTURE_${index + 1}_${field}}}`;
-            if (!output.includes(token)) {
-                throw new Error(`Missing ${token} placeholder in template.html`);
-            }
-            output = output.replaceAll(token, escapeHtml(value));
-        }
-    }
-    return output;
 }
 
 function populateSectionIntros(html, documentsIntro, clubsIntro, refereeingIntro) {
@@ -616,7 +584,6 @@ function build() {
     let outputHtml = sourceHtml.slice(0, dataStart)
         + `        const documentsData = ${encodedDocuments};\n\n`
         + sourceHtml.slice(dataEnd);
-    outputHtml = populateHeaderFixtureLinks(outputHtml, fixtures);
     outputHtml = populateSectionIntros(outputHtml, documentsIntro, clubs.intro, refereeingIntro);
     const clubCardsPlaceholder = "{{CLUB_CARDS}}";
     if (!outputHtml.includes(clubCardsPlaceholder)) {
