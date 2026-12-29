@@ -102,4 +102,4 @@ Optionally add a website or social page link:
 - [Visit the club website](https://example.com)
 ```
 
-Club logo URLs must use HTTPS. Website links may use HTTP or HTTPS.
+Club logos may use HTTPS URLs or files stored inside `assets/`; the build copies local assets into `dist/assets/`. Website links may use HTTP or HTTPS.

@@ -1,5 +1,5 @@
 ---
-logo: https://www.norfolkkorfball.co.uk/utils/_league/logos/dragons.gif
+logo: assets/dragons-logo.png
 venue: Open Academy
 ---
 # Dragons

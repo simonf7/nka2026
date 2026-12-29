@@ -1,5 +1,5 @@
 ---
-logo: https://www.norfolkkorfball.co.uk/utils/_league/logos/nckc.gif
+logo: assets/norwich-city-logo.png
 venue: City of Norwich School
 ---
 # Norwich City

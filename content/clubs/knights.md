@@ -1,5 +1,5 @@
 ---
-logo: https://www.norfolkkorfball.co.uk/utils/_league/logos/knights.gif
+logo: assets/norwich-knights-logo.png
 venue: City of Norwich School
 ---
 # Knights

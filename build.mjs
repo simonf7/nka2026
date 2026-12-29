@@ -225,14 +225,33 @@ function loadClubs() {
     const cards = cardMarkdownFiles(directory).map((file) => {
         const { metadata, title, sections } = parseMarkdown(file);
         const logo = required(metadata, "logo", file);
-        let parsedLogo;
-        try {
-            parsedLogo = new URL(logo);
-        } catch {
-            throw fail(file, `invalid club logo URL: ${logo}`);
-        }
-        if (parsedLogo.protocol !== "https:") {
-            throw fail(file, "club logo URLs must use https");
+        if (logo.startsWith("assets/")) {
+            if (!/^assets\/[a-zA-Z0-9._/-]+$/.test(logo) || logo.split("/").includes("..")) {
+                throw fail(file, "local club logos must be files inside assets/");
+            }
+            const logoPath = path.resolve(root, logo);
+            const relativeLogoPath = path.relative(assets, logoPath);
+            if (relativeLogoPath === ".." || relativeLogoPath.startsWith(`..${path.sep}`)
+                || path.isAbsolute(relativeLogoPath)) {
+                throw fail(file, "local club logos must be files inside assets/");
+            }
+            let logoStats;
+            try {
+                logoStats = fs.statSync(logoPath);
+            } catch (error) {
+                throw fail(file, `could not inspect club logo "${logo}": ${error.message}`);
+            }
+            if (!logoStats.isFile()) throw fail(file, `club logo path is not a file: ${logo}`);
+        } else {
+            let parsedLogo;
+            try {
+                parsedLogo = new URL(logo);
+            } catch {
+                throw fail(file, `invalid club logo URL: ${logo}`);
+            }
+            if (parsedLogo.protocol !== "https:") {
+                throw fail(file, "club logo URLs must use https");
+            }
         }
 
         const venue = required(metadata, "venue", file);

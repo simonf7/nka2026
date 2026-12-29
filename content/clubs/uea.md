@@ -1,5 +1,5 @@
 ---
-logo: https://www.norfolkkorfball.co.uk/utils/_league/logos/tigers.gif
+logo: assets/uea-korfball-logo.jpg
 venue: UEA Sportspark
 ---
 # UEA
