@@ -513,7 +513,7 @@ function renderRefereeing(cards, documents) {
             output.push('<ul class="space-y-2 text-xs text-zinc-700 border-t border-zinc-100 pt-4">');
             for (const point of card.points) {
                 output.push(
-                    '<li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-norfolkGold-600 shrink-0"></i>'
+                    '<li class="flex items-start gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 text-norfolkGold-600 shrink-0"></i>'
                     + `<span>${escapeHtml(point)}</span></li>`,
                 );
             }
@@ -523,7 +523,9 @@ function renderRefereeing(cards, documents) {
                 '<div class="bg-surfaceWarm rounded-lg p-3.5 border border-zinc-200 text-xs text-zinc-700 space-y-1.5">'
                 + '<p class="font-display font-bold uppercase tracking-wider text-norfolkBlack-900">Pathway Overview:</p>',
             );
-            card.points.forEach((point, index) => output.push(`<p>${index + 1}. ${escapeHtml(point)}</p>`));
+            card.points.forEach((point, index) => output.push(
+                `<p class="flex gap-1.5"><span class="w-5 shrink-0 text-left">${index + 1}.</span><span>${escapeHtml(point)}</span></p>`,
+            ));
             output.push("</div>");
         } else if (card.points.length) {
             throw fail(card.file, "resources cards cannot have points");
