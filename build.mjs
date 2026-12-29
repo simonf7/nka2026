@@ -467,7 +467,7 @@ function renderClubs(clubs) {
         output.push(
             '<article class="bg-white rounded-xl border border-zinc-200 border-t-4 border-t-norfolkGold-500 p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">',
             '<div class="flex items-center gap-4 mb-5">',
-            `<img src="${escapeHtml(club.logo)}" alt="${escapeHtml(club.title)} logo" class="w-14 h-14 rounded-lg border border-zinc-200 bg-white object-contain p-1 shrink-0" loading="lazy">`,
+            `<img src="${escapeHtml(club.logo)}" alt="${escapeHtml(club.title)} logo" class="w-24 h-24 rounded-xl border-2 border-zinc-200 bg-white object-contain p-1 shrink-0" loading="lazy">`,
             `<div><h3 class="font-display font-black text-lg sm:text-xl uppercase tracking-tight text-norfolkBlack-900">${escapeHtml(club.title)}</h3>`,
             `<p class="text-xs text-zinc-500 mt-1">${escapeHtml(club.description)}</p></div>`,
             "</div>",
