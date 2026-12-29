@@ -80,3 +80,26 @@ Card description.
 `style` can be `checklist`, `pathway`, or `resources`; `accent` can be `dark` or `gold`. Use an optional `## Links` section for external links (`- [Label](https://example.com) | icon=arrow-up-right`) and `## Documents` for links to document previews (`- [Label](doc:policy) | icon=file-text`).
 
 Edit `content/refereeing/intro.md` to control the refereeing section badge, heading, and description. The intro file is not treated as a card.
+
+## Club cards
+
+Edit `content/clubs/intro.md` to control the clubs section badge, heading, and description. Each other Markdown file in `content/clubs/` creates a club card:
+
+```markdown
+---
+logo: https://example.com/club-logo.png
+venue: Local sports centre
+---
+# Club name
+## Training
+- Wednesday evenings
+```
+
+Optionally add a website or social page link:
+
+```markdown
+## Website
+- [Visit the club website](https://example.com)
+```
+
+Club logo URLs must use HTTPS. Website links may use HTTP or HTTPS.

@@ -97,6 +97,7 @@
                 <nav class="hidden md:flex items-center gap-6 lg:gap-8">
                     <a href="#fixtures" class="text-xs font-display uppercase tracking-wider font-bold text-zinc-300 hover:text-norfolkGold-400 transition-colors">Fixtures &amp; Results</a>
                     <a href="#documents" class="text-xs font-display uppercase tracking-wider font-bold text-zinc-300 hover:text-norfolkGold-400 transition-colors">Documents</a>
+                    <a href="#clubs" class="text-xs font-display uppercase tracking-wider font-bold text-zinc-300 hover:text-norfolkGold-400 transition-colors">Clubs</a>
                     <a href="#refereeing" class="text-xs font-display uppercase tracking-wider font-bold text-zinc-300 hover:text-norfolkGold-400 transition-colors">Refereeing</a>
                     <div class="flex items-center gap-2">
                         <a href="{{FIXTURE_1_URL}}" target="_blank" rel="noopener noreferrer" 
@@ -138,6 +139,7 @@
             </a>
             <a href="#fixtures" class="block px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-zinc-200 hover:bg-norfolkBlack-800 hover:text-norfolkGold-400">Fixtures Overview</a>
             <a href="#documents" class="block px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-zinc-200 hover:bg-norfolkBlack-800 hover:text-norfolkGold-400">Association Documents</a>
+            <a href="#clubs" class="block px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-zinc-200 hover:bg-norfolkBlack-800 hover:text-norfolkGold-400">Clubs</a>
             <a href="#refereeing" class="block px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-zinc-200 hover:bg-norfolkBlack-800 hover:text-norfolkGold-400">Refereeing Hub</a>
             <a href="#contact" class="block px-3 py-2.5 rounded-lg text-sm font-display font-bold uppercase tracking-wider text-zinc-200 hover:bg-norfolkBlack-800 hover:text-norfolkGold-400">Connect &amp; Clubs</a>
         </div>
@@ -246,6 +248,20 @@
             <!-- Documents Grid -->
             <div id="documents-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <!-- Cards populated cleanly via JavaScript for easy filtering & interactive previews -->
+            </div>
+        </section>
+
+        <!-- CLUBS SECTION -->
+        <section id="clubs" class="scroll-mt-24">
+            <div class="pb-5 mb-8 border-b-2 border-zinc-200">
+                <span class="text-xs font-display font-extrabold uppercase tracking-widest text-norfolkGold-600">{{CLUBS_INTRO_BADGE}}</span>
+                <h2 class="font-display font-black text-2xl sm:text-3xl uppercase tracking-tight text-norfolkBlack-900 mt-1">{{CLUBS_INTRO_TITLE}}</h2>
+                <p class="text-zinc-600 text-sm sm:text-base mt-1.5 max-w-2xl">
+                    {{CLUBS_INTRO_DESCRIPTION}}
+                </p>
+            </div>
+            <div id="clubs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {{CLUB_CARDS}}
             </div>
         </section>
 
@@ -425,6 +441,7 @@
                         <li><a href="https://englandkorfball.leaguerepublic.com/fg/1_928425512.html" target="_blank" rel="noopener noreferrer" class="hover:text-norfolkGold-400 transition-colors">Norfolk League 1 Fixtures &amp; Table</a></li>
                         <li><a href="https://englandkorfball.leaguerepublic.com/fg/1_287445385.html" target="_blank" rel="noopener noreferrer" class="hover:text-norfolkGold-400 transition-colors">Norfolk League 2 Fixtures &amp; Table</a></li>
                         <li><a href="#documents" class="hover:text-norfolkGold-400 transition-colors">Association Documents</a></li>
+                        <li><a href="#clubs" class="hover:text-norfolkGold-400 transition-colors">Clubs</a></li>
                         <li><a href="#refereeing" class="hover:text-norfolkGold-400 transition-colors">Refereeing Hub</a></li>
                     </ul>
                 </div>

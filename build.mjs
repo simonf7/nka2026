@@ -219,6 +219,52 @@ function loadRefereeingCards() {
     return cards;
 }
 
+function loadClubs() {
+    const directory = path.join(content, "clubs");
+    const intro = loadSectionIntro(directory);
+    const cards = cardMarkdownFiles(directory).map((file) => {
+        const { metadata, title, sections } = parseMarkdown(file);
+        const logo = required(metadata, "logo", file);
+        let parsedLogo;
+        try {
+            parsedLogo = new URL(logo);
+        } catch {
+            throw fail(file, `invalid club logo URL: ${logo}`);
+        }
+        if (parsedLogo.protocol !== "https:") {
+            throw fail(file, "club logo URLs must use https");
+        }
+
+        const venue = required(metadata, "venue", file);
+        const training = parseBullets(sections.training, file, "training");
+        if (!training.length) throw fail(file, "training section must contain at least one bullet");
+        const websites = parseLinks(sections.website, file, "website");
+        if (websites.length > 1) throw fail(file, "website section can contain at most one link");
+        const website = websites[0];
+        if (website) {
+            let parsedWebsite;
+            try {
+                parsedWebsite = new URL(website.url);
+            } catch {
+                throw fail(file, `invalid club website URL: ${website.url}`);
+            }
+            if (!["https:", "http:"].includes(parsedWebsite.protocol)) {
+                throw fail(file, "club website URLs must use http or https");
+            }
+        }
+        return {
+            title,
+            description: sections.description[0],
+            logo,
+            venue,
+            training,
+            website,
+        };
+    });
+    if (!cards.length) throw new Error(`${path.relative(root, directory)}: no club cards found`);
+    return { intro, cards };
+}
+
 function loadFixtures() {
     const directory = path.join(content, "fixtures");
     const introFile = path.join(directory, "intro.md");
@@ -374,11 +420,14 @@ function populateHeaderFixtureLinks(html, fixtures) {
     return output;
 }
 
-function populateSectionIntros(html, documentsIntro, refereeingIntro) {
+function populateSectionIntros(html, documentsIntro, clubsIntro, refereeingIntro) {
     const values = {
         "{{DOCUMENTS_INTRO_BADGE}}": documentsIntro.badge,
         "{{DOCUMENTS_INTRO_TITLE}}": documentsIntro.title,
         "{{DOCUMENTS_INTRO_DESCRIPTION}}": documentsIntro.description,
+        "{{CLUBS_INTRO_BADGE}}": clubsIntro.badge,
+        "{{CLUBS_INTRO_TITLE}}": clubsIntro.title,
+        "{{CLUBS_INTRO_DESCRIPTION}}": clubsIntro.description,
         "{{REFEREEING_INTRO_BADGE}}": refereeingIntro.badge,
         "{{REFEREEING_INTRO_TITLE}}": refereeingIntro.title,
         "{{REFEREEING_INTRO_DESCRIPTION}}": refereeingIntro.description,
@@ -391,6 +440,36 @@ function populateSectionIntros(html, documentsIntro, refereeingIntro) {
         output = output.replaceAll(token, escapeHtml(value));
     }
     return output;
+}
+
+function renderClubs(clubs) {
+    const output = [];
+    for (const club of clubs) {
+        output.push(
+            '<article class="bg-white rounded-xl border border-zinc-200 border-t-4 border-t-norfolkGold-500 p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col">',
+            '<div class="flex items-center gap-4 mb-5">',
+            `<img src="${escapeHtml(club.logo)}" alt="${escapeHtml(club.title)} logo" class="w-14 h-14 rounded-lg border border-zinc-200 bg-white object-contain p-1 shrink-0" loading="lazy">`,
+            `<div><h3 class="font-display font-black text-lg sm:text-xl uppercase tracking-tight text-norfolkBlack-900">${escapeHtml(club.title)}</h3>`,
+            `<p class="text-xs text-zinc-500 mt-1">${escapeHtml(club.description)}</p></div>`,
+            "</div>",
+            '<div class="mb-5">',
+            '<h4 class="text-[11px] font-display font-extrabold uppercase tracking-widest text-norfolkGold-600 mb-1.5">Training</h4>',
+            `<p class="text-sm font-semibold text-zinc-800">${escapeHtml(club.venue)}</p>`,
+            '<ul class="mt-2 space-y-1 text-sm text-zinc-600">',
+        );
+        for (const item of club.training) {
+            output.push(`<li>${escapeHtml(item)}</li>`);
+        }
+        output.push("</ul></div>");
+        if (club.website) {
+            output.push(
+                `<a href="${escapeHtml(club.website.url)}" target="_blank" rel="noopener noreferrer" class="mt-auto inline-flex items-center gap-2 text-xs font-display font-extrabold uppercase tracking-wider text-norfolkBlack-900 hover:text-norfolkGold-600 transition-colors">`,
+                `<span>${escapeHtml(club.website.label)}</span><i data-lucide="external-link" class="w-4 h-4"></i></a>`,
+            );
+        }
+        output.push("</article>");
+    }
+    return output.join("\n");
 }
 
 function renderRefereeing(cards, documents) {
@@ -492,6 +571,7 @@ function build() {
     if (!fs.existsSync(template)) throw new Error(`Missing website template: ${template}`);
     const documents = loadDocuments();
     const documentsIntro = loadSectionIntro(path.join(content, "documents"));
+    const clubs = loadClubs();
     const cards = loadRefereeingCards();
     const refereeingIntro = loadSectionIntro(path.join(content, "refereeing"));
     const fixtures = loadFixtures();
@@ -507,7 +587,12 @@ function build() {
         + `        const documentsData = ${encodedDocuments};\n\n`
         + sourceHtml.slice(dataEnd);
     outputHtml = populateHeaderFixtureLinks(outputHtml, fixtures);
-    outputHtml = populateSectionIntros(outputHtml, documentsIntro, refereeingIntro);
+    outputHtml = populateSectionIntros(outputHtml, documentsIntro, clubs.intro, refereeingIntro);
+    const clubCardsPlaceholder = "{{CLUB_CARDS}}";
+    if (!outputHtml.includes(clubCardsPlaceholder)) {
+        throw new Error("Missing club cards placeholder in template.html");
+    }
+    outputHtml = outputHtml.replace(clubCardsPlaceholder, renderClubs(clubs.cards));
     const documentFiltersPlaceholder = "{{DOCUMENT_FILTERS}}";
     if (!outputHtml.includes(documentFiltersPlaceholder)) {
         throw new Error("Missing document filter placeholder in template.html");
@@ -578,7 +663,7 @@ function build() {
     fs.mkdirSync(dist, { recursive: true });
     fs.writeFileSync(path.join(dist, "index.html"), outputHtml, "utf8");
     fs.cpSync(assets, path.join(dist, "assets"), { recursive: true });
-    console.log(`Built dist/index.html (${documents.length} documents, ${cards.length} refereeing cards)`);
+    console.log(`Built dist/index.html (${documents.length} documents, ${clubs.cards.length} clubs, ${cards.length} refereeing cards)`);
 }
 
 try {
