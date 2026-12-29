@@ -8,4 +8,4 @@ accent: dark
 
 # Norfolk League 2
 
-Fixtures, venue times, match results & Division 2 table.
+Fixtures, results, and the Division 2 table.

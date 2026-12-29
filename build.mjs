@@ -402,7 +402,7 @@ function renderDocumentFilters(documents) {
             .map((document) => document.category),
     )].sort();
     const labels = {
-        forms: "Forms & Minutes",
+        forms: "Forms",
         governance: "Governance & Welfare",
         rules: "League Rules",
     };

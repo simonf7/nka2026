@@ -8,4 +8,4 @@ accent: dark
 
 # Norfolk League 1
 
-Fixtures, results, shot-clock schedule & Division 1 table.
+Fixtures, results, and the Division 1 table.
