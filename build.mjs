@@ -388,7 +388,7 @@ function renderFixtures(fixtures) {
             `<span class="inline-block text-[11px] font-display font-extrabold uppercase tracking-wider text-norfolkGold-600 mb-1">${escapeHtml(card.eyebrow)}</span>`,
             `<h3 class="font-display font-black text-lg sm:text-xl uppercase tracking-tight text-norfolkBlack-900">${escapeHtml(card.title)}</h3>`,
             `<p class="text-xs sm:text-sm text-zinc-600 mt-1">${escapeHtml(card.description)}</p></div>`,
-            `<a href="${escapeHtml(card.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 ${styles.button} font-display font-extrabold uppercase tracking-wider text-xs px-5 py-3.5 rounded-lg shadow-sm transition-all shrink-0">`,
+            `<a href="${escapeHtml(card.url)}" aria-label="Open ${escapeHtml(card.title)} fixtures and results" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 ${styles.button} font-display font-extrabold uppercase tracking-wider text-xs px-5 py-3.5 rounded-lg shadow-sm transition-all shrink-0">`,
             `<span>${escapeHtml(card.button)}</span><i data-lucide="external-link" class="w-4 h-4${styles.icon ? ` ${styles.icon}` : ""}"></i></a></div>`,
         );
     }
@@ -533,7 +533,7 @@ function renderRefereeing(cards, documents) {
                 + '<p class="font-display font-bold uppercase tracking-wider text-norfolkBlack-900">Pathway Overview:</p>',
             );
             card.points.forEach((point, index) => output.push(
-                `<p class="flex gap-1.5"><span class="w-5 shrink-0 text-left">${index + 1}.</span><span>${escapeHtml(point)}</span></p>`,
+                `<p class="flex gap-1.5"><span class="w-5 shrink-0 text-left">${index + 1}.</span> <span>${escapeHtml(point)}</span></p>`,
             ));
             output.push("</div>");
         } else if (card.points.length) {

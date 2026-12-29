@@ -5,7 +5,7 @@ venue: City of Norwich School
 # Norwich City
 Sessions for under-9s, under-11s, and seniors.
 ## Training
-- Tuesday's
+- Tuesdays
 - Under 9s: 6:00-7:00pm
 - Under 11s: 7:00-8:00pm
 - Seniors: 8:00-9:30pm
