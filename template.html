@@ -202,6 +202,15 @@
                     </a>
                 </div>
             </div>
+
+            <p id="nka-weekend-status" role="status" aria-live="polite" class="text-sm text-zinc-600 mt-8">Checking for games…</p>
+            <div id="nka-weekend-panel" class="hidden mt-8 border-t border-zinc-100 pt-6">
+                <div>
+                    <span id="nka-weekend-count" class="text-[11px] font-display font-extrabold uppercase tracking-widest text-norfolkGold-600"></span>
+                    <h3 id="nka-weekend-date" class="font-display font-extrabold text-lg sm:text-xl uppercase tracking-tight text-norfolkBlack-900 mt-1"></h3>
+                </div>
+                <div id="nka-weekend-games" class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3"></div>
+            </div>
         </div>
     </section>
 
@@ -813,8 +822,215 @@
             window.open(doc.fileUrl, '_blank', 'noopener,noreferrer');
         }
 
+        const nkaFixturesCsvUrl = 'https://docs.google.com/spreadsheets/d/1FsmUvE9YE4PMwK3KpRC4e6sunhZYlFwZmWWNSbrydaE/export?format=csv&gid=0';
+        const nkaFixtureMonths = {
+            jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+            jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+        };
+
+        function parseFixtureCsv(csvText) {
+            const rows = [];
+            let row = [];
+            let cell = '';
+            let quoted = false;
+            for (let index = 0; index < csvText.length; index += 1) {
+                const character = csvText[index];
+                if (quoted) {
+                    if (character === '"' && csvText[index + 1] === '"') {
+                        cell += '"';
+                        index += 1;
+                    } else if (character === '"') {
+                        quoted = false;
+                    } else {
+                        cell += character;
+                    }
+                } else if (character === '"') {
+                    quoted = true;
+                } else if (character === ',') {
+                    row.push(cell);
+                    cell = '';
+                } else if (character === '\n' || character === '\r') {
+                    if (character === '\r' && csvText[index + 1] === '\n') index += 1;
+                    row.push(cell);
+                    if (row.some(value => value.trim())) rows.push(row);
+                    row = [];
+                    cell = '';
+                } else {
+                    cell += character;
+                }
+            }
+            if (cell || row.length) {
+                row.push(cell);
+                if (row.some(value => value.trim())) rows.push(row);
+            }
+            if (quoted) throw new Error('The spreadsheet contains an unterminated quoted value.');
+            return rows;
+        }
+
+        function parseNkaFixtureDate(dateText, timeText, rowNumber) {
+            const match = dateText.trim().match(/^(?:[A-Za-z]{3}\s+)?(\d{1,2})\s+([A-Za-z]{3})$/);
+            if (!match || nkaFixtureMonths[match[2].toLowerCase()] === undefined) {
+                throw new Error(`Could not read the date on spreadsheet row ${rowNumber}.`);
+            }
+            const day = Number(match[1]);
+            const month = nkaFixtureMonths[match[2].toLowerCase()];
+            const currentDate = new Date();
+            const currentMonth = currentDate.getMonth();
+            const seasonStartYear = currentMonth >= 5
+                ? currentDate.getFullYear()
+                : currentDate.getFullYear() - 1;
+            if (month >= 5 && month < 8) {
+                throw new Error(`The date on spreadsheet row ${rowNumber} falls outside the September-to-May season.`);
+            }
+            const year = month >= 8 ? seasonStartYear : seasonStartYear + 1;
+            const timeMatch = timeText.trim().match(/^(\d{1,2}):(\d{2})/);
+            if (timeText.trim() && !timeMatch) {
+                throw new Error(`Could not read the kick-off time on spreadsheet row ${rowNumber}.`);
+            }
+            const kickoff = new Date(
+                year,
+                month,
+                day,
+                timeMatch ? Number(timeMatch[1]) : 23,
+                timeMatch ? Number(timeMatch[2]) : 59,
+            );
+            if (kickoff.getMonth() !== month || kickoff.getDate() !== day) {
+                throw new Error(`The date on spreadsheet row ${rowNumber} is not valid.`);
+            }
+            return kickoff;
+        }
+
+        function renderNextNkaWeekend(fixtures) {
+            const status = document.getElementById('nka-weekend-status');
+            const countLabel = document.getElementById('nka-weekend-count');
+            const dateLabel = document.getElementById('nka-weekend-date');
+            const panel = document.getElementById('nka-weekend-panel');
+            const gamesContainer = document.getElementById('nka-weekend-games');
+            const now = new Date();
+            const weekendFixtures = fixtures
+                .filter(fixture => {
+                    const day = fixture.kickoff.getDay();
+                    return (day === 0 || day === 6) && fixture.kickoff >= now;
+                })
+                .sort((first, second) => first.kickoff - second.kickoff);
+
+            gamesContainer.replaceChildren();
+            panel.classList.add('hidden');
+            status.classList.remove('sr-only');
+            if (!weekendFixtures.length) {
+                status.textContent = 'No upcoming NKA weekend games are listed in the spreadsheet.';
+                return;
+            }
+
+            const firstGame = weekendFixtures[0];
+            const weekendStart = new Date(
+                firstGame.kickoff.getFullYear(),
+                firstGame.kickoff.getMonth(),
+                firstGame.kickoff.getDate(),
+            );
+            if (weekendStart.getDay() === 0) weekendStart.setDate(weekendStart.getDate() - 1);
+            weekendStart.setHours(0, 0, 0, 0);
+            const weekendEnd = new Date(weekendStart);
+            weekendEnd.setDate(weekendEnd.getDate() + 2);
+            const nextGames = weekendFixtures.filter(fixture =>
+                fixture.kickoff >= weekendStart && fixture.kickoff < weekendEnd,
+            );
+            const matchDates = [...new Set(nextGames.map(fixture =>
+                new Date(
+                    fixture.kickoff.getFullYear(),
+                    fixture.kickoff.getMonth(),
+                    fixture.kickoff.getDate(),
+                ).getTime(),
+            ))];
+            dateLabel.textContent = matchDates.map(timestamp => new Intl.DateTimeFormat('en-GB', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+            }).format(new Date(timestamp))).join(' & ');
+            countLabel.textContent = `${nextGames.length} upcoming NKA ${nextGames.length === 1 ? 'game' : 'games'}`;
+            status.textContent = `Loaded ${countLabel.textContent} for ${dateLabel.textContent}.`;
+            status.classList.add('sr-only');
+
+            for (const fixture of nextGames) {
+                const card = document.createElement('article');
+                card.className = 'rounded-lg bg-surfaceWarm border border-zinc-200 border-l-4 border-l-norfolkGold-500 p-4';
+
+                const meta = document.createElement('div');
+                meta.className = 'flex items-center justify-between gap-3 text-xs';
+                const division = document.createElement('span');
+                division.className = 'font-display font-extrabold uppercase tracking-wider text-norfolkGold-600';
+                division.textContent = fixture.division;
+                const time = document.createElement('time');
+                time.dateTime = fixture.kickoff.toISOString();
+                time.className = 'font-semibold text-zinc-500';
+                time.textContent = fixture.time || 'Time TBC';
+                meta.append(division, time);
+
+                const teams = document.createElement('p');
+                teams.className = 'font-display font-extrabold text-norfolkBlack-900 mt-2';
+                teams.textContent = `${fixture.home} v ${fixture.away}`;
+                card.append(meta, teams);
+
+                if (fixture.venue) {
+                    const venue = document.createElement('p');
+                    venue.className = 'text-xs text-zinc-600 mt-1';
+                    venue.textContent = fixture.venue;
+                    card.append(venue);
+                }
+                gamesContainer.append(card);
+            }
+            panel.classList.remove('hidden');
+        }
+
+        async function loadNextNkaWeekend() {
+            const status = document.getElementById('nka-weekend-status');
+            try {
+                const response = await fetch(nkaFixturesCsvUrl, { cache: 'no-store' });
+                if (!response.ok) throw new Error(`The fixture spreadsheet returned HTTP ${response.status}.`);
+                const [header, ...rows] = parseFixtureCsv(await response.text());
+                if (!header) throw new Error('The fixture spreadsheet is empty.');
+
+                const columns = new Map(header.map((name, index) => [
+                    name.trim().replace(/^\uFEFF/, '').toLowerCase(),
+                    index,
+                ]));
+                for (const column of ['date', 'time', 'league', 'home', 'away', 'venue']) {
+                    if (!columns.has(column)) {
+                        throw new Error(`The fixture spreadsheet is missing its "${column}" column.`);
+                    }
+                }
+                const value = (row, column) => (row[columns.get(column)] ?? '').trim();
+                const fixtures = rows.flatMap((row, index) => {
+                    const division = value(row, 'league');
+                    if (division !== 'NKA 1' && division !== 'NKA 2') return [];
+                    const date = value(row, 'date');
+                    const home = value(row, 'home');
+                    const away = value(row, 'away');
+                    if (!date || !home || !away) {
+                        throw new Error(`A fixture is missing its date or team on spreadsheet row ${index + 2}.`);
+                    }
+                    const time = value(row, 'time');
+                    return [{
+                        division,
+                        home,
+                        away,
+                        venue: value(row, 'venue'),
+                        time,
+                        kickoff: parseNkaFixtureDate(date, time, index + 2),
+                    }];
+                });
+                renderNextNkaWeekend(fixtures);
+            } catch (error) {
+                document.getElementById('nka-weekend-panel').classList.add('hidden');
+                status.textContent = `Upcoming NKA games could not be loaded: ${error.message}`;
+                status.classList.remove('sr-only');
+                document.getElementById('nka-weekend-games').replaceChildren();
+            }
+        }
+
         // Initial render
         renderDocuments('all');
+        loadNextNkaWeekend();
     </script>
 </body>
 </html>

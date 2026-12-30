@@ -38,6 +38,8 @@ Fixtures, results, and the league table.
 
 `accent` can be `dark` or `gold` and controls the fixture card and button colors, including the desktop and mobile header buttons. The URL must use `http` or `https`. The two fixture files with `nav_label` set also provide the league buttons in the desktop and mobile header, as well as the hero buttons.
 
+The homepage's “Next NKA match weekend” panel reads the public fixture spreadsheet when the page loads and shows upcoming NKA 1 and NKA 2 games for the next scheduled weekend.
+
 ## Document cards
 
 Add one Markdown file per document in `content/documents/`:
