@@ -3,10 +3,12 @@
 The build uses the root-level `template.html` for the page structure and styling. Website card data lives in Markdown under `content/`, and website assets are in the root-level `assets/` folder. The `original/` folder is left unchanged. Run the builder from the project root:
 
 ```sh
+npm ci
 node build.mjs
 ```
 
 The generated site is written to `dist/index.html`, with assets copied from `assets/` to `dist/assets/`.
+The build minifies inline JavaScript in the generated HTML; `template.html` remains readable.
 
 To serve the generated site locally, run:
 

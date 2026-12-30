@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { minify } from "terser";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const template = path.join(root, "template.html");
@@ -565,7 +566,33 @@ function matchingDivEnd(text, start) {
     throw new Error("Could not find the end of the refereeing card grid");
 }
 
-function build() {
+async function minifyInlineScripts(html) {
+    const scriptPattern = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+    let output = "";
+    let cursor = 0;
+    let scriptCount = 0;
+    for (const match of html.matchAll(scriptPattern)) {
+        const [tag, attributes, source] = match;
+        if (/\bsrc\s*=/i.test(attributes) || !source.trim()) continue;
+        const typeAttribute = attributes.match(/\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+        const type = (typeAttribute?.[1] ?? typeAttribute?.[2] ?? typeAttribute?.[3] ?? "text/javascript").toLowerCase();
+        if (!["text/javascript", "application/javascript", "module"].includes(type)) continue;
+
+        const result = await minify(source, {
+            compress: true,
+            mangle: true,
+            format: { comments: false },
+        });
+        output += html.slice(cursor, match.index)
+            + `<script${attributes}>${result.code}</script>`;
+        cursor = match.index + tag.length;
+        scriptCount += 1;
+    }
+    if (!scriptCount) throw new Error("No inline JavaScript scripts were found to minify");
+    return { html: output + html.slice(cursor), scriptCount };
+}
+
+async function build() {
     if (!fs.existsSync(template)) throw new Error(`Missing website template: ${template}`);
     const documents = loadDocuments();
     const documentsIntro = loadSectionIntro(path.join(content, "documents"));
@@ -657,14 +684,15 @@ function build() {
         outputHtml = outputHtml.replaceAll(raw, escaped);
     }
 
+    const { html: minifiedHtml, scriptCount } = await minifyInlineScripts(outputHtml);
     fs.mkdirSync(dist, { recursive: true });
-    fs.writeFileSync(path.join(dist, "index.html"), outputHtml, "utf8");
+    fs.writeFileSync(path.join(dist, "index.html"), minifiedHtml, "utf8");
     fs.cpSync(assets, path.join(dist, "assets"), { recursive: true });
-    console.log(`Built dist/index.html (${documents.length} documents, ${clubs.cards.length} clubs, ${cards.length} refereeing cards)`);
+    console.log(`Built dist/index.html (${documents.length} documents, ${clubs.cards.length} clubs, ${cards.length} refereeing cards; ${scriptCount} inline scripts minified)`);
 }
 
 try {
-    build();
+    await build();
 } catch (error) {
     console.error(`Build failed: ${error.message}`);
     process.exitCode = 1;

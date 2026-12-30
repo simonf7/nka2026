@@ -1,0 +1,12 @@
+{
+  "name": "nka2026-site",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node serve.mjs"
+  },
+  "devDependencies": {
+    "terser": "5.51.4"
+  }
+}
