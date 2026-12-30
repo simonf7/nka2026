@@ -900,6 +900,26 @@
             return kickoff;
         }
 
+        function numberInWords(number) {
+            const smallNumbers = [
+                'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
+                'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen',
+                'seventeen', 'eighteen', 'nineteen',
+            ];
+            const tens = [
+                '', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety',
+            ];
+            if (number < 20) return smallNumbers[number];
+            if (number < 100) {
+                return `${tens[Math.floor(number / 10)]}${number % 10 ? `-${smallNumbers[number % 10]}` : ''}`;
+            }
+            if (number < 1000) {
+                const remainder = number % 100;
+                return `${smallNumbers[Math.floor(number / 100)]} hundred${remainder ? ` and ${numberInWords(remainder)}` : ''}`;
+            }
+            return String(number);
+        }
+
         function renderNextNkaWeekend(fixtures) {
             const status = document.getElementById('nka-weekend-status');
             const countLabel = document.getElementById('nka-weekend-count');
@@ -947,7 +967,9 @@
                 day: 'numeric',
                 month: 'long',
             }).format(new Date(timestamp))).join(' & ');
-            countLabel.textContent = `${nextGames.length} upcoming NKA ${nextGames.length === 1 ? 'game' : 'games'}`;
+            const count = numberInWords(nextGames.length);
+            const capitalizedCount = `${count[0].toUpperCase()}${count.slice(1)}`;
+            countLabel.textContent = `${capitalizedCount} upcoming NKA ${nextGames.length === 1 ? 'game' : 'games'}`;
             status.textContent = `Loaded ${countLabel.textContent} for ${dateLabel.textContent}.`;
             status.classList.add('sr-only');
 
